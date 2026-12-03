@@ -3,9 +3,11 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 \usepackage{pgfplots}
 \usepackage{booktabs}
-\usepgfplotslibrary{fillbetween}
+\usepgfplotslibrary{groupplots,fillbetween}
 \usetikzlibrary{arrows.meta,positioning}
 \pgfplotsset{compat=1.18}
+\input{figures/results/results-mof5-panels.tex}
+\input{figures/results/results-mof5-additional.tex}
 \input{figures/results/results-framework-totals.tex}
 
 \definecolor{ink}{HTML}{173342}
@@ -22,16 +24,22 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamersize{text margin left=8mm,text margin right=8mm}
 \setbeamercolor{footer}{fg=muted,bg=white}
+\setbeamerfont{section in head/foot}{size=\scriptsize}
+\setbeamercolor{section in head/foot}{fg=model,bg=model!10}
+\setbeamercolor{section in head/foot shaded}{fg=muted,bg=white}
+\setbeamertemplate{section in head/foot}{%
+  \colorbox{section in head/foot.bg}{\bfseries\insertsectionhead}%
+}
+\setbeamertemplate{section in head/foot shaded}{%
+  \usebeamercolor[fg]{section in head/foot shaded}%
+  \colorbox{section in head/foot shaded.bg}{\insertsectionhead}%
+}
 \setbeamertemplate{footline}{%
   \leavevmode
   \begin{beamercolorbox}[wd=\paperwidth,ht=4.2mm,dp=1.8mm,leftskip=6mm,rightskip=6mm]{footer}%
-    \raisebox{-0.55mm}{\includegraphics[height=2.8mm]{figures/epfl.png}}%
-    \hspace{3mm}%
-    {\scriptsize\insertshortauthor}%
-    \hfill
-    {\scriptsize\color{model}\insertsectionhead}%
-    \hfill
-    {\scriptsize\insertframenumber/\inserttotalframenumber}%
+    \makebox[13mm][l]{\raisebox{-0.55mm}{\includegraphics[height=2.8mm]{figures/epfl.png}}}%
+    \insertsectionnavigationhorizontal{\dimexpr\paperwidth-38mm\relax}{\hskip0pt plus1fill}{\hskip0pt plus1fill}%
+    \makebox[13mm][r]{\scriptsize\insertframenumber/\inserttotalframenumber}%
   \end{beamercolorbox}%
 }
 \newif\ifpresenternotes
@@ -43,7 +51,6 @@
   \setbeameroption{hide notes}
 \fi
 \title[Thermal properties of MOFs]{Thermal properties of MOFs from molecular dynamics}
-\subtitle{How does filling a pore change its heat capacity?}
 \author[Lucas De Almeida Kloss]{Lucas De Almeida Kloss}
 \institute{EPFL}
 \date{}
@@ -51,8 +58,25 @@
 \newcommand{\unitcp}{\ensuremath{\mathrm{J\,g^{-1}\,K^{-1}}}}
 \newcommand{\heading}[1]{\par{\color{model}\bfseries #1}\par\smallskip}
 \newcommand{\credit}[1]{\par\medskip{\footnotesize\color{muted}#1\par}}
+\newcommand{\figurecaption}[1]{\par\smallskip{\scriptsize\color{muted}#1\par}}
+\newcommand{\chemiscopecredit}{Rendered with \href{https://doi.org/10.21105/joss.10380}{Chemiscope (Chorna et al., 2026)}.}
 \newcommand{\takeaway}[1]{\begin{block}{}\centering #1\end{block}}
+\newenvironment{blockequation}{%
+  \begin{block}{}%
+    \setlength{\abovedisplayskip}{1pt}%
+    \setlength{\belowdisplayskip}{1pt}%
+    \setlength{\abovedisplayshortskip}{1pt}%
+    \setlength{\belowdisplayshortskip}{1pt}%
+    \begin{equation}%
+}{\end{equation}\end{block}}
 \newcommand{\speak}[2]{\note{\textbf{Slide \insertframenumber. Suggested time: #1.}\par\medskip #2}}
+\newcommand{\revealtext}[2]{%
+  \ifpresenternotes
+    #2%
+  \else
+    \uncover<#1->{#2}%
+  \fi
+}
 \pgfplotsset{talk plot/.style={
   width=\dimexpr\linewidth-6pt\relax,height=5.1cm,
   xmin=195,xmax=405,xtick={200,250,300,350,400},xlabel={Temperature (K)},
@@ -69,121 +93,215 @@
   flow/.style={-{Stealth[length=2mm]},thick,draw=model},
 }
 
+\newcommand{\moffivecomparison}{%
+  \begin{minipage}[t]{.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,trim=200bp 200bp 200bp 200bp,clip]{figures/frameworks/mof5-empty.png}
+    \figurecaption{Empty MOF-5}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}
+    \figurecaption{MOF-5 with 50 CH$_4$ per cell}
+  \end{minipage}
+  \centering
+  \figurecaption{Project structures. \chemiscopecredit}
+}
+
+\AtBeginSection[]{%
+  \begin{frame}[plain,c]
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[font=\Huge\bfseries,text=model] at (current page.center) {\insertsectionhead};
+    \end{tikzpicture}
+  \end{frame}
+}
+
 \begin{document}
 
-\section{Question}
-\begin{frame}
+\begin{frame}[plain]
   \begin{columns}[onlytextwidth,c]
-    \begin{column}{.58\textwidth}
+    \begin{column}{.65\textwidth}
       \includegraphics[width=2cm]{figures/epfl.png}\par\bigskip
-      {\LARGE\bfseries\inserttitle\par}\medskip
-      {\large\color{model}\insertsubtitle\par}\bigskip
+      {\LARGE\bfseries\inserttitle\par}\bigskip
       \textbf{\insertauthor}\par
-      \small Master's thesis, EPFL\par\smallskip
-      Prof.\ Michele Ceriotti\par
-      Co-supervisor: Qianjun Xu
+      Supervisor: Prof.\ Michele Ceriotti\par
+      Co-supervisor: Qianjun Xu\par
+      External expert: Prof.\ Randall Snurr
     \end{column}
+    \begin{column}{.31\textwidth}
+      \centering
+      \includegraphics[height=2.25cm,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}\par
+      \smallskip
+      \includegraphics[height=2.25cm,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/zif8-54co2.png}\par
+      \smallskip
+      \includegraphics[height=2.25cm,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/mof303-50h2o.png}
+      \figurecaption{\chemiscopecredit}
+    \end{column}
+  \end{columns}
+  \speak{0:25}{The images show methane in MOF-5, carbon dioxide in ZIF-8, and water in MOF-303. Our question is how the heat capacity of a crystal and its guests changes as we fill the pores.}
+\end{frame}
+
+\begin{frame}{Table of contents}
+  \ifpresenternotes
+    \tableofcontents
+  \else
+    % Beamer pauses before the first section, so start it on overlay 1.
+    \setcounter{beamerpauses}{0}%
+    \tableofcontents[pausesections]
+  \fi
+  \speak{0:20}{Start with the heat-capacity question, then introduce the models and the workflow. The results compare simulations with literature benchmarks and calorimetry. Close with the convergence and validation work that those comparisons motivate.}
+\end{frame}
+
+\section{Motivation}
+\subsection{Porous frameworks and guest loading}
+\begin{frame}{What is a metal--organic framework?}
+  \begin{columns}[onlytextwidth,c]
+    \begin{column}{.42\textwidth}
+      \heading{A crystal with pores}
+      Organic linkers connect metal nodes into a network with open cavities.
+      \par\medskip
+      \revealtext{2}{%
+        \heading{How it works}
+        Molecules enter the pores and adsorb on the internal surfaces.\par
+      }
+      \medskip
+      \revealtext{3}{%
+        \heading{Why it is useful}
+        The high porosity enables gas storage.\par
+      }
+    \end{column}
+    \begin{column}{.55\textwidth}
+      \moffivecomparison
+    \end{column}
+  \end{columns}
+  \credit{\href{https://doi.org/10.1126/science.1230444}{Furukawa et al. (2013), \emph{The Chemistry and Applications of Metal-Organic Frameworks}.}}
+  \speak{0:45}{MOF stands for metal--organic framework. Point to the empty cavities on the left and the methane molecules in the same framework on the right. A gas store can take up gas at higher pressure and release it as pressure drops. In a separation, different molecules interact differently with the pore walls, so one component can be adsorbed preferentially. Filling the pores also releases heat, which leads to the next slide.}
+\end{frame}
+
+\begin{frame}{Why focus on the heat capacity ?}
+  \begin{columns}[onlytextwidth,c]
+    \begin{column}{.42\textwidth}
+      \heading{Adsorption releases heat}
+      Methane releases heat as it binds to the pore walls.
+      \par\medskip
+      \revealtext{2}{%
+        \heading{Heat capacity sets the temperature rise}
+        Both the framework and the adsorbed gas store thermal energy.\par
+      }
+      \medskip
+      \revealtext{3}{%
+        \heading{Measurements are scarce}
+        Measuring heat capacity at a known guest loading is difficult.\par
+      }
+    \end{column}
+    \begin{column}{.55\textwidth}
+      \moffivecomparison
+    \end{column}
+  \end{columns}
+  \credit{\href{https://doi.org/10.1021/acs.jctc.8b01297}{Kapil et al., J. Chem. Theory Comput. (2019), Introduction.}}
+  \speak{0:55}{Start with a tank filled with a porous adsorbent. For a given amount of heat retained by the solid, a higher heat capacity means a smaller temperature rise. Heat exchange with the tank and surroundings also matters. Heat capacity enters the energy budget again when an adsorbent must be heated for regeneration. To isolate this material property, we hold the number of adsorbed molecules fixed, vary temperature at constant pressure, and repeat for other loadings. We report heat capacity per gram of framework plus guest.}
+\end{frame}
+
+\begin{frame}{Two kinds of motion}
+  \begin{columns}[onlytextwidth,T]
+    \begin{column}{.47\textwidth}
+      \begin{minipage}[t][1.85cm][t]{\linewidth}
+        \raggedright
+        \heading{Harmonic vibrations}
+        Atoms vibrate around fixed positions. A quantum harmonic model works well for empty MOF-5.
+      \end{minipage}\par
+      \centering
+      \includegraphics[height=3.1cm,trim=200bp 200bp 200bp 200bp,clip]{figures/frameworks/mof5-empty.png}
+      \figurecaption{Empty MOF-5}
+    \end{column}
+    \begin{column}{.47\textwidth}
+      \begin{minipage}[t][1.85cm][t]{\linewidth}
+        \raggedright
+        \revealtext{2}{%
+          \heading{Anharmonic guest motion}
+          Methane moves between sites in the pores. A harmonic model around a single structure misses this motion.\par
+        }
+      \end{minipage}\par
+      \centering
+      \includegraphics[height=3.1cm,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}
+      \figurecaption{MOF-5 with 50 CH$_4$ per cell}
+    \end{column}
+  \end{columns}
+  \figurecaption{\href{https://doi.org/10.1021/acs.jctc.8b01297}{Kapil et al. (2019), Figs. 5--7.} \chemiscopecredit}
+  \speak{1:00}{For the empty crystal, the quantum harmonic result closely followed the authors' path integral molecular dynamics benchmark. The distinction is between motions. A methane molecule has stiff internal bonds, but its center of mass can also move between sites in the pore. This latter motion is strongly anharmonic and showed only mild quantum effects in the paper. The decreasing host--guest contribution competes with the growing vibrational contribution. That competition explains the dip and why a purely harmonic loaded calculation misses it.}
+\end{frame}
+
+\begin{frame}{A hybrid method}
+  \begin{columns}[onlytextwidth,c]
     \begin{column}{.40\textwidth}
       \centering
-      \includegraphics[width=\linewidth,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}\par
-      {\small MOF-5 with 50 methane molecules}
+      \includegraphics[page=9,trim=392bp 607bp 94bp 78bp,clip,width=\linewidth]{../papers/pdf/MOF-5.pdf}
+    \end{column}
+    \begin{column}{.56\textwidth}
+      \heading{Quantum effects}
+      Path integral MD (PIMD) captures quantum and anharmonic effects at a high computational cost.\par\medskip
+      \revealtext{2}{%
+        \heading{Kapil et al.'s approximation}
+        A harmonic quantum correction brings classical MD close to PIMD above about 200 K for this benchmark.
+      }
     \end{column}
   \end{columns}
-  \speak{0:45}{Introduce the project through the practical question in the subtitle. A metal--organic framework is a porous crystal that can hold guest molecules. The aim is to estimate the heat capacity of the framework together with those guests. This talk focuses on building the calculation, evaluating the results, and deciding what to improve.}
+  \figurecaption{\href{https://doi.org/10.1021/acs.jctc.8b01297}{Kapil et al. (2019), Fig. 9(c).} Curves show harmonic vibrations (dotted), PIMD (solid), and corrected MD (dash--dot).}
+  \speak{1:05}{Read the vertical axis as heat capacity per gram of loaded material. All four curves use the paper's force field, so their differences isolate the description of nuclear motion. The classical curve is much too high. Quantizing vibrations about one minimum gives the dotted, steadily rising curve. The corrected MD curve follows the shallow dip in the PIMD benchmark and agrees quantitatively above about 200 K for this loading. PIMD samples multiple coupled copies of the system to represent quantum nuclei. The hybrid approach needs only ordinary classical trajectories and vibrational frequencies.}
 \end{frame}
 
-\begin{frame}{From adsorption heat to a temperature rise}
-  \begin{columns}[onlytextwidth,c]
-    \begin{column}{.49\textwidth}
-      \heading{The physical question}
-      Filling a pore releases heat.\par\medskip
-      Heat capacity helps determine how much the loaded material warms.
-      \par\bigskip
-      {\Large $\displaystyle \Delta T \approx \frac{Q}{m\,c_P}$}
-      \credit{A local estimate for a small temperature change.}
-    \end{column}
-    \begin{column}{.45\textwidth}
-      \heading{Three questions for this project}
-      \begin{enumerate}
-        \item Can we build a reusable workflow?
-        \item Does it reproduce reference results?
-        \item What limits reliable predictions?
-      \end{enumerate}
-    \end{column}
-  \end{columns}
-  \speak{1:00}{Explain the motivation without deriving thermodynamics. Heat capacity is one ingredient in thermal management during adsorption; this project does not simulate an entire adsorption device or its heat transfer. The calculation holds the number of guests fixed. Preview the talk: implementation first, reference comparisons next, then a diagnosis of the weakest results and a practical improvement plan.}
-\end{frame}
-
-\begin{frame}{Three hosts, three guests, different tests}
-  \begin{columns}[onlytextwidth,T]
-    \begin{column}{.31\textwidth}\centering
-      \includegraphics[height=2.9cm,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}\par
-      \heading{MOF-5 + CH$_4$}
-      50, 100, 150 guests\par\medskip
-      Quantum simulation benchmark
-    \end{column}
-    \begin{column}{.31\textwidth}\centering
-      \includegraphics[height=2.9cm,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/zif8-54co2.png}\par
-      \heading{ZIF-8 + CO$_2$}
-      54 guests\par\medskip
-      Nearly matched experimental loading
-    \end{column}
-    \begin{column}{.31\textwidth}\centering
-      \includegraphics[height=2.9cm,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/mof303-50h2o.png}\par
-      \heading{MOF-303 + H$_2$O}
-      50 guests\par\medskip
-      Experimental loading trend
-    \end{column}
-  \end{columns}
-  \credit{Counts are per simulation cell. Images show inserted structures before relaxation.}
-  \speak{1:00}{These are the three main comparisons, drawn from a broader campaign that also varies guest identity within a host. The methane benchmark tests the combined potential and hybrid approximation against QuickFF path integral molecular dynamics. ZIF-8 gives a nearly matched-composition calorimetry comparison. MOF-303 tests a water-loading trend, not an exactly matched composition. Equal molecule counts across different hosts do not mean equal concentration.}
-\end{frame}
-
-\section{Theory}
-\begin{frame}{The hybrid method combines MD and vibrations}
+\begin{frame}{Hybrid $C_P$}
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.47\textwidth}
       \heading{Classical molecular dynamics}
-      Sample guest motion and cell fluctuations.\par\medskip
-      Measure the enthalpy slope.
+      At fixed loading and pressure, get $C_{P,\mathrm{cl}}$ from the mean enthalpy slope.
     \end{column}
     \begin{column}{.47\textwidth}
-      \heading{Harmonic vibrations}
-      Relax a loaded structure.\par\medskip
-      Correct the thermal contribution of its modes.
+      \revealtext{2}{%
+        \heading{Harmonic vibrations}
+        Relax the loaded structure. Use its frequencies to replace classical vibrational heat capacity with the quantum value.
+      }
     \end{column}
   \end{columns}
   \par\bigskip
-  \[
+  \begin{equation}
     C_P^{\mathrm{hybrid}}(T)\simeq
     \underbrace{C_{P,\mathrm{cl}}^{\mathrm{anh}}(T)}_{\text{MD}}
-    +\underbrace{\left[C_{V,\mathrm{qn}}^{\mathrm{har}}(T)
-    -C_{V,\mathrm{cl}}^{\mathrm{har}}(T)\right]}_{\text{quantum correction}}
-  \]
-  \takeaway{Classical guest motion + quantum vibrational occupations}
+    \revealtext{2}{%
+      +\underbrace{\left[C_{V,\mathrm{qn}}^{\mathrm{har}}(T)
+      -C_{V,\mathrm{cl}}^{\mathrm{har}}(T)\right]}_{\text{harmonic}}
+    }
+  \end{equation}
   \credit{Hybrid method: \href{https://doi.org/10.1021/acs.jctc.8b01297}{Kapil et al. (2019)}.}
-  \speak{1:30}{This is the main theory slide. Classical mechanics overpopulates stiff vibrations. The harmonic calculation replaces their classical contribution by the quantum value; subtracting the classical harmonic term avoids double counting. The same retained loaded-system modes enter both harmonic terms. The approximation retains classical anharmonicity but misses quantum anharmonicity and assumes the quantum change in Cp minus Cv is small. For methane-loaded MOF-5 at 300 K, quantization removes 59--63 percent of the classical term. Empty-framework references are separately calculated harmonic Cv values.}
+  \speak{1:30}{Here we carry the paper's approximation over to a machine-learned potential, the Point Edge Transformer (PET). The MD term already includes the classical contribution of every vibration. Subtracting its harmonic value before adding the quantum value counts each vibration once. The same retained loaded-system modes enter both harmonic terms. The approximation retains classical anharmonicity but misses quantum anharmonicity and assumes the quantum change in Cp minus Cv is small. For methane-loaded MOF-5 at 300 K, quantization removes 59--63 percent of the classical term. Empty-framework references are separately calculated harmonic Cv values.}
 \end{frame}
 
+\section{Theory}
+\subsection{PET and molecular dynamics}
 \begin{frame}{PET combines local attention and message passing}
   \begin{columns}[onlytextwidth,c]
     \begin{column}{.68\textwidth}
       \centering
       \includegraphics[width=\linewidth,trim=0bp 670bp 820bp 0bp,clip]
         {figures/pet/pet_final.pdf}
+      \figurecaption{PET architecture from \href{https://arxiv.org/abs/2305.19302v3}{Pozdnyakov and Ceriotti (2023), Fig.~2}.}
     \end{column}
     \begin{column}{.28\textwidth}
       \heading{Local environments}
       Neighbors inside a smooth cutoff.
       \par\medskip
-      \heading{Attention}
-      Combine geometric and chemical information.
-      \par\medskip
-      \heading{Message passing}
-      Communicate between neighboring environments.
+      \revealtext{2}{%
+        \heading{Attention}
+        Combine geometric and chemical information.
+        \par\medskip
+      }
+      \revealtext{3}{%
+        \heading{Message passing}
+        Communicate between neighboring environments.
+      }
     \end{column}
   \end{columns}
-  \credit{Architecture: \href{https://doi.org/10.1038/s41467-023-36329-y}{Pozdnyakov et al. (2023)}. Small PET-MAD and PET-SOL models with three message-passing blocks are used here.}
+  \credit{This project uses small PET-MAD and PET-SOL models with three message-passing blocks.}
   \speak{0:55}{PET approximates the Born--Oppenheimer potential-energy surface from atomic positions and species. Each atom sees a local environment containing neighbors inside a cutoff. Their chemical species and relative displacement vectors become learned features. Transformer attention combines the information within each environment, while message-passing blocks communicate between neighboring environments and extend the effective range. The same operations are reused around every atom, and scalar local readouts are summed into a total energy.}
 \end{frame}
 
@@ -192,31 +310,38 @@
     \begin{column}{.62\textwidth}
       \heading{Sum of learned local contributions}
       {\small
-      \[
+      \begin{equation}
         \widetilde E=E_{\mathrm{self}}
         +\sum_{k=1}^{n_{\mathrm{GNN}}}\sum_i
         \left[H_c^{(k)}(x_i^{(k)})
         +y_i^{\mathrm{bond}\,(k)}\right]
-      \]
+      \end{equation}
       }
-      \heading{Consistent derivatives}
-      \[
-        \mathbf F_i=-\frac{\partial\widetilde E}{\partial\mathbf R_i},
-        \qquad
-        H_{i\alpha,j\beta}
-        =\frac{\partial^2\widetilde E}
-        {\partial R_{i\alpha}\partial R_{j\beta}}
-      \]
+      \revealtext{2}{%
+        \heading{Consistent derivatives}
+        \begin{equation}
+          \mathbf F_i=-\frac{\partial\widetilde E}{\partial\mathbf R_i},
+          \qquad
+          H_{i\alpha,j\beta}
+          =\frac{\partial^2\widetilde E}
+          {\partial R_{i\alpha}\partial R_{j\beta}}
+        \end{equation}
+      }
     \end{column}
     \begin{column}{.33\textwidth}
       \centering
-      \includegraphics[width=.78\linewidth]{figures/pet/cutoff_single.pdf}
-      \par\smallskip
-      \heading{Smooth cutoff}
-      A neighbor disappears continuously, avoiding jumps in forces and second derivatives.
+      \includegraphics[width=.67\linewidth]{figures/pet/cutoff_single.pdf}
+      \par
+      \revealtext{3}{%
+        \heading{Smooth cutoff}
+        A neighbor disappears continuously, avoiding jumps in forces and second derivatives.
+      }
     \end{column}
   \end{columns}
-  \takeaway{PET replaces repeated electronic-structure calculations during MD and Hessian evaluation.}
+  \figurecaption{Cutoff plot based on \href{https://arxiv.org/abs/2305.19302v3}{Pozdnyakov and Ceriotti (2023)}.}
+  \revealtext{4}{%
+    \takeaway{PET replaces repeated electronic-structure calculations during MD and Hessian evaluation.}
+  }
   \speak{0:55}{The total PET prediction is a fitted atomic baseline plus learned central and neighbor readouts from each message-passing block. The detailed terms are not uniquely physical atomic or bond energies; only their sum is the model potential. Forces are first derivatives of this energy, stresses are cell derivatives, and Hessian entries are second Cartesian derivatives. The smooth cutoff shown on the right makes a neighbor's influence approach zero continuously at the cutoff radius. This is especially important here because small irregularities that are tolerable in energies can become amplified by differentiation. PET is much cheaper to evaluate repeatedly than electronic structure, but it remains reliable only within its learned domain.}
 \end{frame}
 
@@ -241,58 +366,65 @@
 
       \textbf{Barostat:} imposed pressure and fluctuating cell
       \par\smallskip
-      \heading{Measured quantity}
-      Average the enthalpy over the equilibrated trajectory.
+      \revealtext{2}{%
+        \heading{Measured quantity}
+        Average the enthalpy over the equilibrated trajectory.
+      }
     \end{column}
   \end{columns}
-  \begin{block}{}
-    \centering
-    $M_i\ddot{\mathbf R}_i=-\nabla_i U$
+  \begin{blockequation}
+    M_i\ddot{\mathbf R}_i=-\nabla_i U
     \qquad
-    $H=K+U+P_{\mathrm{ext}}V$
+    H=K+U+P_{\mathrm{ext}}V
     \qquad
-    $C_{P,\mathrm{cl}}=\dfrac{\mathrm d\langle H\rangle}{\mathrm dT}$
-  \end{block}
+    C_{P,\mathrm{cl}}=\frac{\mathrm d\langle H\rangle}{\mathrm dT}
+  \end{blockequation}
   \speak{1:15}{Classical MD integrates Newton's equations numerically. At every time step PET supplies forces, and velocity Verlet advances positions and velocities. The thermostat and barostat modify this dynamics so that the long trajectory samples the constant-particle-number, pressure, and temperature ensemble. The cell lengths and angles can fluctuate in this project. Enthalpy combines kinetic energy, potential energy, and the external-pressure volume term. The key statistical assumption is that a sufficiently long time average represents the ensemble average. Thermostat stability alone does not establish this, because slow guest rearrangements may leave enthalpy drifting even while temperature appears steady. Nuclear quantum effects are absent from this classical trajectory and are addressed approximately by the harmonic correction.}
 \end{frame}
 
+\subsection{Vibrations and sparse Hessians}
 \begin{frame}{The Hessian converts local curvature into vibrations}
   \begin{columns}[onlytextwidth,c]
     \begin{column}{.59\textwidth}
       \heading{Quadratic energy around a relaxed structure}
-      \[
+      \begin{equation}
         U(\mathbf R_0+\mathbf u)
         \simeq U_0+\frac12\mathbf u^{\mathsf T}\mathbf H\mathbf u,
         \qquad
         H_{i\alpha,j\beta}
         =\frac{\partial^2U}{\partial R_{i\alpha}\partial R_{j\beta}}
-      \]
+      \end{equation}
       \heading{Mass-weighted normal modes}
-      \[
+      \begin{equation}
         \mathbf D=\mathbf M^{-1/2}\mathbf H\mathbf M^{-1/2},
         \qquad
         \mathbf D\mathbf e_s=\omega_s^2\mathbf e_s
-      \]
+      \end{equation}
     \end{column}
     \begin{column}{.36\textwidth}
-      \heading{Positive curvature}
-      Real vibrational frequency
-      \par\medskip
-      \heading{Near zero}
-      Translations or soft motion
-      \par\medskip
-      \heading{Negative curvature}
-      Imaginary frequency: an unstable direction
+      \revealtext{2}{%
+        \heading{Positive curvature}
+        Real vibrational frequency
+        \par\medskip
+      }
+      \revealtext{3}{%
+        \heading{Near zero}
+        Translations or soft motion
+        \par\medskip
+      }
+      \revealtext{4}{%
+        \heading{Negative curvature}
+        Imaginary frequency: an unstable direction
+      }
     \end{column}
   \end{columns}
-  \begin{block}{}
-    \centering
-    $C_{V,\mathrm{qn}}^{\mathrm{har}}(T)
-    =\displaystyle\sum_s k_{\mathrm B}x_s^2
-    \frac{e^{x_s}}{(e^{x_s}-1)^2}$,
+  \begin{blockequation}
+    C_{V,\mathrm{qn}}^{\mathrm{har}}(T)
+    =\sum_s k_{\mathrm B}x_s^2
+    \frac{e^{x_s}}{(e^{x_s}-1)^2},
     \qquad
-    $x_s=\dfrac{\hbar\omega_s}{k_{\mathrm B}T}$
-  \end{block}
+    x_s=\frac{\hbar\omega_s}{k_{\mathrm B}T}
+  \end{blockequation}
   \speak{1:15}{The Hessian is the matrix of second derivatives of the potential energy with respect to all Cartesian coordinates. Around a local minimum it describes the quadratic curvature of the energy surface. After mass weighting and diagonalization, its eigenvalues give squared angular frequencies and its eigenvectors give normal modes. The thermal occupation of each frequency gives its harmonic quantum heat-capacity contribution. Translational modes should be near zero for an isolated periodic structure. A significantly negative eigenvalue produces an imaginary frequency and means that the geometry is not a stable minimum along that mode, or that the numerical Hessian is not accurate enough. This is why the imaginary modes in the reported loaded spectra are a central convergence issue.}
 \end{frame}
 
@@ -307,25 +439,26 @@
     \draw[flow] (color)--(hvp);
     \draw[flow] (hvp)--(unpack);
   \end{tikzpicture}
-  \par\bigskip
+  \par\smallskip
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.46\textwidth}
       \heading{Why the Hessian is sparse}
-      Local atomic environments restrict which atom pairs can share an energy contribution.
+      Only atom pairs that share an energy term can couple.
     \end{column}
     \begin{column}{.48\textwidth}
-      \heading{Why coloring helps}
-      Nonoverlapping columns can be recovered together from one derivative evaluation.
+      \revealtext{2}{%
+        \heading{Why coloring helps}
+        One derivative evaluation recovers several nonoverlapping columns.
+      }
     \end{column}
   \end{columns}
-  \begin{block}{}
-    \centering
-    $\mathbf Y=\mathbf H\mathbf S$
-    \qquad$\longrightarrow$\qquad
-    $\mathbf H=\operatorname{decompress}
-    (\mathbf Y,\text{sparsity pattern})$
-  \end{block}
-  \credit{ASD preserves the selected sparsity pattern exactly; the approximation enters when that pattern is truncated.}
+  \begin{blockequation}
+    \mathbf Y=\mathbf H\mathbf S
+    \qquad\longrightarrow\qquad
+    \mathbf H=\operatorname{decompress}
+    (\mathbf Y,\text{sparsity pattern})
+  \end{blockequation}
+  \figurecaption{ASD preserves the selected sparsity pattern exactly; the approximation enters when that pattern is truncated.}
   \speak{1:20}{A dense Hessian has three-N rows and columns, but locality means many atom-pair blocks are structural zeros. Automatic sparse differentiation first constructs the expected nonzero pattern from the interaction graph. Two columns conflict if they can be nonzero in the same row. Graph coloring assigns the same color to columns without conflicts. A single Hessian--vector product then carries several columns at once, and the known pattern tells the decompressor where each value belongs. Symmetry provides an additional saving. For a fixed pattern, this is a derivative-compression strategy rather than a physical approximation. The physical approximation used here appears in the next slide, where the interaction pattern itself is shortened.}
 \end{frame}
 
@@ -334,33 +467,71 @@
     \begin{column}{.64\textwidth}
       \centering
       \includegraphics[width=.88\linewidth]{figures/pet/overview.pdf}
-      \par\smallskip
-      {\scriptsize\color{muted}Truncated ASD overview, adapted from Langer et al.}
+      \figurecaption{Truncated ASD overview, adapted from \href{https://arxiv.org/abs/2609.20510v1}{Langer et al. (2026), Fig.~1}.}
     \end{column}
     \begin{column}{.32\textwidth}\small
       \heading{Graph-hop pattern}
-      \[
+      \begin{equation}
         \mathbf A^{(k)}
         =\bigvee_{p=1}^{k}\mathbf A^p
-      \]
-      \[
+      \end{equation}
+      \begin{equation}
         \begin{gathered}
           K_{\mathrm{full}}=2L+1=7,\\
           k_{\mathrm{used}}=3
         \end{gathered}
-      \]
+      \end{equation}
       \par\smallskip
-      \heading{Lower cost}
-      Fewer nonzero blocks, colors, HVPs, and stored values.
-      \par\smallskip
-      \heading{Approximation}
-      Couplings beyond three graph hops are discarded.
+      \revealtext{2}{%
+        \heading{Lower cost}
+        Fewer nonzero blocks, colors, HVPs, and stored values.
+        \par\smallskip
+      }
+      \revealtext{3}{%
+        \heading{Approximation}
+        Couplings beyond three graph hops are discarded.
+      }
     \end{column}
   \end{columns}
   \speak{1:20}{With three PET message-passing layers, the complete Hessian sparsity pattern can extend to seven graph hops. Recovering that pattern increases the number of colors, Hessian--vector products, memory, and runtime. This project keeps interactions through three hops. The motivation is that Hessian block magnitudes generally decay with graph distance, so the truncated pattern can be much cheaper while retaining dominant local curvature. It remains an approximation: couplings outside the selected pattern are forced to zero even though they are present in the original PET energy, and retained blocks can be affected by omitted paths. Hop count is therefore a scientific convergence parameter. The production value of three should be checked against larger values on representative systems rather than changed only to meet resource limits.}
 \end{frame}
 
+\begin{frame}{Why keep three Hessian hops?}
+  \centering
+  \includegraphics[width=.79\linewidth]{figures/pet/truncation.pdf}
+  \figurecaption{Benchmarks versus dense differentiation from \href{https://arxiv.org/abs/2609.20510v1}{Langer et al. (2026), Fig.~2}.}
+  \medskip
+  \revealtext{2}{%
+    {\small \textbf{PET-S at three hops}: $C_V$ error below 0.1\% at 300 K for most benchmark structures and a 13$\times$ median speedup. Loaded systems need their own convergence checks.\par}
+  }
+  \speak{1:00}{Follow the green diamonds for PET-S. Left to right, the panels show relative Hessian error, relative harmonic heat-capacity error at 300 K, and end-to-end speedup, all against dense automatic differentiation. The large markers show medians and the small markers show individual structures. PET-S has the same seven-hop full range as our three-layer models. In the published benchmark, most structures passed the 0.1 percent heat-capacity threshold at three hops, but the slowest-converging zeolite needed four. The published timings come from an H100. This motivates the production setting as a cost--accuracy trade-off. Validating it for our loaded cells would require comparing their harmonic corrections at three and more hops.}
+\end{frame}
+
 \section{Implementation}
+\subsection{Models, simulation and heat capacity}
+\begin{frame}{PET-MAD and PET-SOL}
+  \begin{columns}[onlytextwidth,T]
+    \begin{column}{.47\textwidth}
+      \heading{PET-MAD-1.5-S}
+      Pretrained on OMat24 crystal structures, then fine-tuned on MAD-1.5.\par\smallskip
+      MAD-1.5 covers 102 elements across molecules, clusters, crystals and low-dimensional structures.
+    \end{column}
+    \begin{column}{.47\textwidth}
+      \revealtext{2}{%
+        \heading{PET-SOL-S}
+        Starts from PET-MAD-1.5-S and fine-tunes all weights on MAD-1.5 plus MAD-SOL.\par\smallskip
+        MAD-SOL adds about 39{,}000 configurations covering 17 solvents, 78 cations and 35 anions.
+      }
+    \end{column}
+  \end{columns}
+  \par\smallskip
+  \revealtext{3}{%
+    Both datasets use all-electron r$^2$SCAN DFT for reference energies and forces.
+  }
+  \credit{\href{https://arxiv.org/abs/2603.02089v1}{Malosso et al. (2026), Sec.~III.1}. \emph{A universal interatomic potential for solvation chemistry}, manuscript (2026), Sec.~II.}
+  \speak{1:00}{Both checkpoints use the same S-size PET architecture. The PET-MAD training starts with an OMat24 model and adapts it to the all-electron MAD-1.5 references, fitting energies, atomic forces and stresses where applicable. PET-SOL starts from PET-MAD and trains all weights on the combined dataset, using energies and forces. Keeping MAD-1.5 in that pool preserves broad chemistry coverage while adding liquid-phase environments such as solvated ions and solvent interfaces. We use the trained weights directly and compare the models on methane-loaded MOF-5.}
+\end{frame}
+
 \begin{frame}{From a crystal file to a heat-capacity curve}
   \centering
   \begin{tikzpicture}[node distance=8mm and 9mm]
@@ -378,7 +549,6 @@
     \draw[flow] (analysis.south)--++(0,-.5)-|(hybrid.south);
   \end{tikzpicture}
   \par\bigskip
-  \takeaway{One selection interface: host, guest, loading, model}
   \speak{1:15}{Walk through the two branches. The MD branch supplies enthalpy statistics. The final 400 K snapshot supplies the loaded structure for fixed-cell relaxation and the Hessian branch. Assembly waits for both branches. Python modules separate structure preparation, simulation, and analysis, while shell entry points prepare Slurm jobs. Configurations and metadata preserve paths, seeds, host identity, and loading. The main modules are protocols.loaded, simulation.md, analysis.harmonic, and analysis.hybrid. Analysis consumes completed outputs and does not launch MD.}
 \end{frame}
 
@@ -386,20 +556,26 @@
   \begin{columns}[onlytextwidth,c]
     \begin{column}{.37\textwidth}
       \centering
-      \includegraphics[width=\linewidth,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}
+      \includegraphics[width=.86\linewidth,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}
     \end{column}
     \begin{column}{.58\textwidth}
-      \heading{Place}
-      Random positions and molecular orientations.
-      \par\medskip
-      \heading{Recover}
-      Repack earlier guests when sequential insertion jams.
-      \par\medskip
-      \heading{Validate}
-      Check periodic separations, including tilted cells.
+      \revealtext{2}{%
+        \heading{Place}
+        Random positions and molecular orientations.
+        \par\medskip
+      }
+      \revealtext{3}{%
+        \heading{Recover}
+        Repack earlier guests when sequential insertion jams.
+        \par\medskip
+      }
+      \revealtext{4}{%
+        \heading{Validate}
+        Check periodic separations, including tilted cells.
+      }
     \end{column}
   \end{columns}
-  \takeaway{Return the requested loading, or stop with a clear error.}
+  \figurecaption{MOF-5 with 50 methane molecules. \chemiscopecredit}
   \speak{1:15}{The insertion code is in structures.methane, despite supporting methane, carbon dioxide, and water. It searches periodic neighbors using a reduced cell and validates the final structure independently with exact minimum-image distances. When placement jams, it removes and reinserts a subset of guests, with complete restarts at intervals. It never silently lowers the requested loading or separation threshold. CIF campaigns use ExtXYZ to preserve precise cell geometry. Seeds, insertion method, and budgets are recorded in inputs.json; existing structures are preserved on reuse. This produces a starting geometry, not an equilibrated distribution.}
 \end{frame}
 
@@ -418,19 +594,25 @@
   \par\bigskip
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.31\textwidth}
-      \heading{Dynamics}
-      LAMMPS + metatomic\par
-      PET forces and stresses
+      \revealtext{2}{%
+        \heading{Dynamics}
+        LAMMPS + metatomic\par
+        PET forces and stresses
+      }
     \end{column}
     \begin{column}{.31\textwidth}
-      \heading{Conditions}
-      Flexible cell, 1 bar\par
-      0.5 fs time step
+      \revealtext{3}{%
+        \heading{Conditions}
+        Flexible cell, 1 bar\par
+        0.5 fs time step
+      }
     \end{column}
     \begin{column}{.31\textwidth}
-      \heading{Sampling}
-      175--425 K, every 25 K\par
-      One trajectory per case
+      \revealtext{4}{%
+        \heading{Sampling}
+        175--425 K, every 25 K\par
+        One trajectory per case
+      }
     \end{column}
   \end{columns}
   \credit{Current fresh-run preparation: fixed-cell FIRE before initializing velocities.}
@@ -447,18 +629,22 @@
     \draw[flow] (high)--(mid);
   \end{tikzpicture}
   \par\bigskip
-  \[
+  \begin{equation}
     C_{P,\mathrm{cl}}(200\,\mathrm{K})
     \approx \frac{\langle H\rangle_{225}-\langle H\rangle_{175}}{50\,\mathrm{K}}
-  \]
+  \end{equation}
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.46\textwidth}
-      \heading{Extra temperatures protect the edges}
-      175 and 425 K give centered slopes over 200--400 K.
+      \revealtext{2}{%
+        \heading{Extra temperatures protect the edges}
+        175 and 425 K give centered slopes over 200--400 K.
+      }
     \end{column}
     \begin{column}{.48\textwidth}
-      \heading{Each slope inherits sampling error}
-      Drift in a neighboring run changes the result.
+      \revealtext{3}{%
+        \heading{Each slope inherits sampling error}
+        Drift in a neighboring run changes the result.
+      }
     \end{column}
   \end{columns}
   \speak{1:15}{The implementation builds mean enthalpy from potential energy, kinetic energy, and external pressure times volume. It uses numpy.gradient and only then selects the report temperatures, preserving centered differences at 200 and 400 K. Means are converted to specific heat capacities using total host-plus-guest mass. Autocorrelation-based standard errors are propagated by Gaussian resampling of the enthalpy means. Explain why an apparently equilibrated 200 K trajectory alone cannot establish convergence of the 200 K derivative. A finer grid reduces discretization bias only if enough precision is retained in the enthalpy differences.}
@@ -478,36 +664,22 @@
   \par\bigskip
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.46\textwidth}
-      \heading{Reported Hessian settings}
-      Float64, three graph hops\par
-      Automatic-differentiation chunk size: 1
+      \revealtext{2}{%
+        \heading{Reported Hessian settings}
+        Float64, three graph hops\par
+        Automatic-differentiation chunk size: 1
+      }
     \end{column}
     \begin{column}{.48\textwidth}
-      \heading{The main approximation}
-      Reuse the spectrum at every temperature.\par
-      Only the occupation factors change.
+      \revealtext{3}{%
+        \heading{The main approximation}
+        Reuse the spectrum at every temperature.\par
+        Only the occupation factors change.
+      }
     \end{column}
   \end{columns}
   \credit{Empty hosts are relaxed directly and evaluated as separate harmonic references.}
   \speak{1:30}{PET-JAX supplies energy derivatives; SADMOF and ASDEX use sparse differentiation to recover the Hessian with a chosen graph truncation. Mass weighting and diagonalization give the frequencies. The report uses a force target of 0.002 eV per angstrom except for both 100-methane MOF-5 cases, which use 0.01. Step limits range from 10000 to 20000. These are recorded calculation settings, not all defaults of the reusable TOML template. A force-stationary geometry is not automatically a positive-curvature minimum. Reusing one spectrum is economical but leaves sensitivity to cell, temperature, and local guest arrangement untested.}
-\end{frame}
-
-\begin{frame}{Distributing 64 members across GPU jobs}
-  \centering
-  \begin{tikzpicture}[node distance=7mm and 8mm]
-    \node[stage,text width=3.25cm] (central) {Relaxation + central Hessian\\one GPU job};
-    \node[stage,text width=3.25cm,right=of central] (members) {8 array tasks $\times$ 8 members\\one GPU per task};
-    \node[stage,text width=2.2cm,right=of members] (merge) {Merge\\64 spectra};
-    \node[stage,text width=3.25cm,below=of members] (enthalpy) {Analyze MD frames\\committee enthalpies};
-    \node[stage,text width=2.2cm,below=of merge] (final) {Assemble\\hybrid curve};
-    \draw[flow] (central)--(members);
-    \draw[flow] (members)--(merge);
-    \draw[flow] (merge)--(final);
-    \draw[flow] (enthalpy)--(final);
-  \end{tikzpicture}
-  \par\bigskip
-  \takeaway{Restart expensive stages; assemble only after the merge succeeds.}
-  \speak{1:00}{This is job-level parallelism: each calculation uses one GPU, rather than making one Hessian a multi-GPU calculation. The current submission script distributes the 64 supplied last-layer members across eight tasks and uses the merge job as the downstream dependency. Member checkpoints avoid losing all work at a wall-time limit. Model hashes, geometries, member indices, and numerical settings are checked when reusing or merging results. Trajectory analysis is CPU-based, although the Izar normal QOS requires a GPU allocation. No speedup relative to QuickFF or PIMD was benchmarked in this project.}
 \end{frame}
 
 \begin{frame}{Two uncertainty sources follow different paths}
@@ -521,21 +693,53 @@
       Uncertainty in its temperature slope
     \end{column}
     \begin{column}{.47\textwidth}
-      \heading{Potential variation}
-      64 last-layer model members (LLPR)\par
-      $\downarrow$\par
-      Member enthalpies and Hessians\par
-      $\downarrow$\par
-      Spread in predicted heat capacity
+      \revealtext{2}{%
+        \heading{Potential variation}
+        64 last-layer model members (LLPR)\par
+        $\downarrow$\par
+        Member enthalpies and Hessians\par
+        $\downarrow$\par
+        Spread in predicted heat capacity
+      }
     \end{column}
   \end{columns}
   \par\bigskip
-  \takeaway{A shaded band does not include every source of error.}
   \credit{Drift, filtered modes, and approximate reweighting require separate checks.}
   \speak{1:30}{LLPR means last-layer prediction rigidity: the earlier network layers stay fixed, while supplied last-layer weights vary. It is not an ensemble of 64 independently trained networks or 64 independent MD trajectories. Member enthalpies are estimated on the central trajectory using a first-order cumulant expansion, with direct reweighting as a diagnostic. Current hybrid.py aligns member identities and adds each member's classical and harmonic deviations before taking their spread, preserving their covariance. Sampling uncertainty is then combined in quadrature. The plotted tables preserve the archived bands; do not reinterpret them as newly computed uncertainties. The report's generic quadrature description does not capture every detail of the current paired-member implementation.}
 \end{frame}
 
+\begin{frame}{How well does the method transfer?}
+  We test the pretrained PET potentials across hosts and guests from 200 to 400 K.\par\medskip
+  \begin{columns}[onlytextwidth,T]
+    \begin{column}{.31\textwidth}\centering
+      \includegraphics[height=2.4cm,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}\par
+      \heading{MOF-5 + CH$_4$}
+      50, 100, 150 guests\par\medskip
+      Kapil et al.\\PIMD benchmark
+    \end{column}
+    \begin{column}{.31\textwidth}\centering
+      \includegraphics[height=2.4cm,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/zif8-54co2.png}\par
+      \revealtext{2}{%
+        \heading{ZIF-8 + CO$_2$}
+        54 guests\par\medskip
+        Calorimetry at nearly the same loading
+      }
+    \end{column}
+    \begin{column}{.31\textwidth}\centering
+      \includegraphics[height=2.4cm,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/mof303-50h2o.png}\par
+      \revealtext{3}{%
+        \heading{MOF-303 + H$_2$O}
+        50 guests\par\medskip
+        Calorimetry at two neighboring loadings
+      }
+    \end{column}
+  \end{columns}
+  \figurecaption{Starting structures before relaxation. Counts are per cell. \chemiscopecredit}
+  \speak{1:00}{Kapil et al. used a force field parameterized for their system. PET can reuse pretrained weights across hosts and guests, so we can ask how far the approximation transfers. We report 200 to 400 K. The methane benchmark tests the combined potential and hybrid approximation against QuickFF path integral molecular dynamics. ZIF-8 gives a nearly matched-composition calorimetry comparison. MOF-303 tests a water-loading trend, not an exactly matched composition. Equal molecule counts across different hosts do not mean equal concentration.}
+\end{frame}
+
 \section{Results}
+\subsection{Methane benchmark and calorimetry comparisons}
 \begin{frame}{Three distinctions before reading the curves}
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.31\textwidth}
@@ -544,69 +748,41 @@
       Empty: harmonic $c_V$
     \end{column}
     \begin{column}{.31\textwidth}
-      \heading{Mass basis}
-      Loaded: host + guests\par\medskip
-      Empty: host only
+      \revealtext{2}{%
+        \heading{Mass basis}
+        Loaded: host + guests\par\medskip
+        Empty: host only
+      }
     \end{column}
     \begin{column}{.31\textwidth}
-      \heading{Calculation status}
-      All reported loaded spectra contain imaginary modes.\par\medskip
-      Those modes were excluded.
+      \revealtext{3}{%
+        \heading{Calculation status}
+        We excluded imaginary modes from all loaded spectra.
+      }
     \end{column}
   \end{columns}
   \par\bigskip
-  \takeaway{The curves are exploratory estimates, with useful comparisons and unresolved checks.}
   \speak{0:45}{Introduce these qualifications once before discussing agreement. A lower loaded mass-specific heat capacity does not by itself violate thermodynamics because the denominator changes. The harmonic empty reference is not an empty-framework NPT result. Imaginary modes indicate unstable directions or numerical problems that require investigation; discarding them does not establish stability. The current code requires an explicit exploratory flag and non-canonical output path for this operation. Keep that status in mind even for the best benchmark agreement.}
 \end{frame}
 
-\begin{frame}{Methane in MOF-5 follows the quantum benchmark}
-  \begin{columns}[onlytextwidth,c]
-    \begin{column}{.63\textwidth}\centering
-      \begin{tikzpicture}
-        \begin{axis}[talk plot,ymin=.68,ymax=1.55,ytick={.7,.9,1.1,1.3,1.5}]
-          \frameworktotalcurve{mof5-pet-mad-100ch4}{model}{PET-MAD hybrid}
-          \addplot[reference,thick,dashed,mark=diamond*,mark options={fill=white},mark size=2pt]
-            table[x=temperature_K,y=reference_heat_capacity_J_per_gK]{data/mof5-reference-100ch4.csv};
-          \addlegendentry{QuickFF / path integral MD}
-        \end{axis}
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{.33\textwidth}
-      \heading{100 CH$_4$ per cell}
-      Similar temperature dependence across 200--400 K.
-      \par\bigskip
-      \heading{At 300 K}
-      Both PET models are within \textbf{0.043} \unitcp\ of the reference across all three loadings.
-    \end{column}
-  \end{columns}
-  \credit{Reference: \href{https://doi.org/10.1021/acs.jctc.8b01297}{Kapil et al. (2019)}. Bands: archived standard uncertainties.}
-  \speak{1:15}{First identify the solid hybrid curve, the shaded uncertainty, and the dashed QuickFF path integral reference. The reference includes nuclear quantum and anharmonic motion. The agreement shows that the combined PET potential and hybrid approximation can reproduce these benchmark curves reasonably closely. It does not isolate potential error from approximation error: cancellation is possible. Reference curves were digitized and interpolated to the report grid; reference uncertainties were not supplied. Remind the audience that the spectra were filtered, so this remains a promising benchmark rather than a convergence proof.}
+\begin{frame}{PET-MAD follows the methane benchmark}
+  \centering
+  \resizebox{\linewidth}{!}{\moffivepanels{pet-mad}{PET-MAD}}
+  \figurecaption{Dashed curves from \href{https://doi.org/10.1021/acs.jctc.8b01297}{Kapil et al. (2019)}. Empty-MOF-5 calorimetry from \href{https://doi.org/10.1016/j.micromeso.2013.11.015}{Ming et al. (2014)}. Shading shows standard uncertainty.}
+  \revealtext{2}{%
+    \takeaway{At 300 K, 50 to 150 methane molecules per cell raises $c_P$ from 0.93 to 1.16 \unitcp.}
+  }
+  \speak{1:15}{Read across the three panels from 50 to 150 methane molecules per cell. The axes use the same scale, so compare the solid curves at 300 K. The values use total loaded-system mass. The colored dashed curves are the QuickFF path integral benchmark digitized and interpolated to our temperature grid. The gray curves and open squares give empty-framework references. The loaded curves show that the combined potential and hybrid approximation can reproduce the benchmark over 200 to 400 K. Agreement tests the combined prediction.}
 \end{frame}
 
-\begin{frame}{More methane raises the specific heat capacity}
-  \begin{columns}[onlytextwidth,c]
-    \begin{column}{.63\textwidth}\centering
-      \begin{tikzpicture}
-        \begin{axis}[talk plot,ymin=.7,ymax=1.6,legend pos=north west]
-          \addplot[model,thick,mark=*] table[x=temperature_K,y=heat_capacity]{data/mof5-pet-mad-50ch4.csv};
-          \addlegendentry{50 CH$_4$}
-          \addplot[reference,thick,mark=square*] table[x=temperature_K,y=heat_capacity]{data/mof5-pet-mad-100ch4.csv};
-          \addlegendentry{100 CH$_4$}
-          \addplot[accent,thick,mark=triangle*] table[x=temperature_K,y=heat_capacity]{data/mof5-pet-mad-150ch4.csv};
-          \addlegendentry{150 CH$_4$}
-        \end{axis}
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{.33\textwidth}
-      \heading{MOF-5 at 300 K}
-      {\LARGE\bfseries 0.93 $\rightarrow$ 1.16}\par\smallskip
-      \unitcp
-      \par\bigskip
-      50 $\rightarrow$ 150 methane molecules per cell
-    \end{column}
-  \end{columns}
-  \credit{PET-MAD central estimates; uncertainty bands omitted here to make the loading trend readable.}
-  \speak{1:00}{Compare the three curves at the same temperature. The loading ordering is consistent over this range, and the quoted room-temperature values use total loaded-system mass. This is not a claim that every additional molecule contributes a fixed additive heat capacity: interactions and guest organization can also change. The curves are not uncertainty-free; the bands were omitted only on this overlay. The report's separate loading panels show their widths.}
+\begin{frame}{PET-SOL predicts the same loading trend}
+  \centering
+  \resizebox{\linewidth}{!}{\moffivepanels{pet-sol}{PET-SOL}}
+  \figurecaption{Dashed curves from \href{https://doi.org/10.1021/acs.jctc.8b01297}{Kapil et al. (2019)}. Empty-MOF-5 calorimetry from \href{https://doi.org/10.1016/j.micromeso.2013.11.015}{Ming et al. (2014)}. Shading shows standard uncertainty.}
+  \revealtext{2}{%
+    \takeaway{At 300 K, both PET models are within 0.043 \unitcp\ of the benchmark at all three loadings.}
+  }
+  \speak{1:00}{The figure uses the same axes, colors and references as the PET-MAD slide. PET-SOL also predicts higher heat capacities as more methane is added. Compare the solid and dashed curves in each panel before turning to the table of deviations over the full temperature range.}
 \end{frame}
 
 \begin{frame}{PET-SOL does not always improve the benchmark}
@@ -627,11 +803,15 @@
       {\small All errors in \unitcp.}
     \end{column}
     \begin{column}{.41\textwidth}
-      \heading{Same architecture}
-      PET-SOL includes additional solvation training data.
-      \par\bigskip
-      \heading{Campaign decision}
-      Use PET-MAD for the additional hosts and guests.
+      \revealtext{2}{%
+        \heading{Same architecture}
+        PET-SOL includes additional solvation training data.
+        \par\bigskip
+      }
+      \revealtext{3}{%
+        \heading{Campaign decision}
+        Use PET-MAD for the additional hosts and guests.
+      }
     \end{column}
   \end{columns}
   \credit{Errors against the digitized QuickFF/PIMD reference; nine temperatures, no uncertainty weighting.}
@@ -639,60 +819,21 @@
 \end{frame}
 
 \begin{frame}{Water gives a less regular heat-capacity curve}
-  \begin{columns}[onlytextwidth,T]
-    \begin{column}{.49\textwidth}\centering
-      \heading{MOF-5 + 50 CO$_2$}
-      \begin{tikzpicture}
-        \begin{axis}[talk plot,height=4.55cm,ymin=-.25,ymax=1.9,ytick={0,.5,1,1.5},
-          legend style={font=\scriptsize,at={(.98,.02)},anchor=south east}]
-          \frameworktotalcurve{mof5-additional-50co2}{model}{Loaded hybrid}
-          \addplot[muted,dashed,thick] table[x=temperature_K,y=heat_capacity]{data/mof5-additional-empty.csv};
-          \addlegendentry{Empty harmonic}
-        \end{axis}
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{.49\textwidth}\centering
-      \heading{MOF-5 + 50 H$_2$O}
-      \begin{tikzpicture}
-        \begin{axis}[talk plot,height=4.55cm,ymin=-.25,ymax=1.9,ytick={0,.5,1,1.5},ylabel={},
-          legend style={font=\scriptsize,at={(.98,.02)},anchor=south east}]
-          \frameworktotalcurve{mof5-additional-50h2o}{accent}{Loaded hybrid}
-          \addplot[muted,dashed,thick] table[x=temperature_K,y=heat_capacity]{data/mof5-additional-empty.csv};
-          \addlegendentry{Empty harmonic}
-        \end{axis}
-      \end{tikzpicture}
-    \end{column}
-  \end{columns}
-  \credit{Different mass denominators for loaded and empty curves. Water's sharp changes need convergence checks.}
-  \speak{1:15}{Holding the framework and guest count fixed makes the change of guest easier to inspect, but the guest masses still differ. There is no loaded MOF-5 experimental benchmark used for either curve. Carbon dioxide looks relatively smooth and approaches the empty mass-specific reference at high temperature. Water is less regular, especially at low temperature. Do not label those features as melting or vaporization. A band extending below zero is an uncertainty representation, not evidence for a negative equilibrium heat capacity. Both panels show the same vertical scale and retain that portion of the water band.}
+  \centering
+  \moffiveadditional
+  \par\revealtext{2}{{\small Water shows larger changes at low temperature.\par}}
+  \figurecaption{Empty-MOF-5 calorimetry from \href{https://doi.org/10.1016/j.micromeso.2013.11.015}{Ming et al. (2014)}. Loaded curves use the total mass and empty curves use the framework mass.}
+  \speak{1:15}{Holding the framework and guest count fixed makes the change of guest easier to inspect, but the guest masses still differ. The open squares show empty-framework calorimetry. Carbon dioxide looks relatively smooth and approaches the empty mass-specific reference at high temperature. Water is less regular, especially at low temperature. Both panels use the same vertical scale and the report clips uncertainty bands at zero. The trajectory diagnostics later in the talk test whether the water curves are sensitive to sampling.}
 \end{frame}
 
 \begin{frame}{CO$_2$ in ZIF-8 is close to calorimetry}
-  \begin{columns}[onlytextwidth,c]
-    \begin{column}{.63\textwidth}\centering
-      \begin{tikzpicture}
-        \begin{axis}[talk plot,ymin=.5,ymax=1.55,ytick={.6,.8,1,1.2,1.4}]
-          \frameworktotalcurve{zif8-total-54co2}{model}{PET-MAD hybrid}
-          \addplot[reference,dashed,mark=diamond*,mark options={fill=white},mark size=2pt,
-            error bars/.cd,y dir=both,y explicit]
-            table[x=temperature_K,y=heat_capacity,y error=uncertainty]{data/zif8-experiment-co2.csv};
-          \addlegendentry{Sealed-cell calorimetry}
-        \end{axis}
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{.33\textwidth}
-      \heading{At 300 K}
-      Simulation\par
-      $\mathbf{0.967\pm0.151}$\par\medskip
-      Experiment\par
-      $\mathbf{1.007\pm0.020}$\par\smallskip
-      {\small \unitcp}
-      \par\medskip
-      About 4\% difference
-    \end{column}
-  \end{columns}
-  \credit{\href{https://doi.org/10.1021/jacs.9b13883}{Rosen et al. (2020)}. Experimental 300 K value interpolated; 2\% measurement uncertainty.}
-  \speak{1:15}{The simulation has 54 carbon dioxide molecules per supercell, giving 0.5625 mol per mol of ZIF-8, compared with the experimental 0.56. The plot uses total loaded-sample mass for both. State the room-temperature comparison and point out that the simulation uncertainty is much wider than the experimental measurement uncertainty. The interpolated experimental uncertainty does not include an additional interpolation error. Agreement is numerical evidence for this case, qualified by the different conditions on the next slide.}
+  \centering
+  \resizebox{.86\linewidth}{!}{\zifeighttotal}
+  \figurecaption{Loaded CO$_2$ calorimetry from \href{https://doi.org/10.1021/jacs.9b13883}{Rosen et al. (2020)}. Empty ZIF-8 data from \href{https://doi.org/10.1016/j.jct.2019.05.008}{Rosen et al. (2019)}.}
+  \revealtext{2}{%
+    \takeaway{At 300 K, CO$_2$ gives $0.967\pm0.151$ (simulation) and $1.007\pm0.020$ (interpolated experiment), in \unitcp.}
+  }
+  \speak{1:15}{Focus on the right panel. The simulation has 54 carbon dioxide molecules per supercell, giving 0.5625 mol per mol of ZIF-8, compared with the experimental 0.56. The plot uses total loaded-sample mass for both. State the room-temperature comparison and point out that the simulation uncertainty is much wider than the experimental measurement uncertainty. The interpolated experimental uncertainty does not include an additional interpolation error. Agreement is numerical evidence for this case, qualified by the different conditions on the next slide.}
 \end{frame}
 
 \begin{frame}{Matching the loading is only the first check}
@@ -709,34 +850,24 @@
     \bottomrule
   \end{tabular}
   \par\bigskip
-  \takeaway{Close values support the comparison; the observables are not identical.}
+  \revealtext{2}{%
+    \takeaway{Close values support the comparison; the observables are not identical.}
+  }
   \credit{ZIF-8/CO$_2$ measurement conditions: \href{https://doi.org/10.1021/jacs.9b13883}{Rosen et al. (2020)}.}
   \speak{1:00}{The simulation places all guests in the periodic framework. The experimental pan may also contain gas outside the crystals, and its initial sealing pressure is not maintained throughout the temperature scan. The measured heat capacity is approximately constant volume for the whole sealed sample when pan expansion is neglected. These differences do not invalidate comparison, but they prevent treating a four-percent discrepancy as a clean model error. Future validation should match composition, normalization, and thermodynamic boundary conditions explicitly.}
 \end{frame}
 
 \begin{frame}{Water in MOF-303 falls below both measured curves}
-  \begin{columns}[onlytextwidth,c]
-    \begin{column}{.63\textwidth}\centering
-      \begin{tikzpicture}
-        \begin{axis}[talk plot,ymin=.15,ymax=2.05,ytick={.4,.8,1.2,1.6,2}]
-          \frameworktotalcurve{mof303-total-50h2o}{model}{Simulation, 16.76\%}
-          \frameworkexperiment{mof303-experiment-water12}{reference}{diamond*}{Measured, 12.02\%}
-          \frameworkexperiment{mof303-experiment-water34}{accent}{triangle*}{Measured, 34.25\%}
-        \end{axis}
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{.33\textwidth}
-      \heading{The loading lies between the experiments}
-      The calculated heat capacity lies below both.
-      \par\bigskip
-      \heading{Next question}
-      Has the simulated water equilibrated?
-    \end{column}
-  \end{columns}
-  \credit{\href{https://doi.org/10.1016/j.icheatmasstransfer.2025.109088}{Abu El-maaty et al. (2025)}. Percentages are fractions of saturated water loading, not sample mass fractions.}
-  \speak{1:15}{The simulation contains 50 waters in the MOF-303 supercell. Its water-to-host mass ratio is 0.07106; using the experimental saturation ratio gives 16.76 percent of saturated loading. The two experimental compositions bracket this value. Following their loading trend would suggest an intermediate heat capacity, but the simulated curve is lower. Experimental uncertainties were not supplied, so no error bars are invented. This discrepancy cannot by itself distinguish sampling error, potential error, spectral filtering, or missing quantum anharmonicity.}
+  \centering
+  \mofthreethreetotals
+  \figurecaption{Calorimetry from \href{https://doi.org/10.1016/j.icheatmasstransfer.2025.109088}{Abu El-maaty et al. (2025)}. $q$ is the fraction of saturated water loading.}
+  \revealtext{2}{%
+    \takeaway{The simulated water loading ($q=16.76\%$) lies between the two experimental loadings.}
+  }
+  \speak{1:15}{Focus on the water panel at right. The simulation contains 50 waters in the MOF-303 supercell. Its water-to-host mass ratio is 0.07106; using the experimental saturation ratio gives 16.76 percent of saturated loading. The two experimental compositions bracket this value. Following their loading trend would suggest an intermediate heat capacity, but the simulated curve is lower. Experimental uncertainties were not supplied, so no error bars are invented. This discrepancy cannot by itself distinguish sampling error, potential error, spectral filtering, or missing quantum anharmonicity.}
 \end{frame}
 
+\subsection{Trajectory diagnostics}
 \begin{frame}{Steady temperature can hide relaxation}
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.49\textwidth}\centering
@@ -759,8 +890,10 @@
       \end{tikzpicture}
     \end{column}
   \end{columns}
-  \takeaway{Mean $T$: 200.10 K \hspace{8mm} Late minus early $\langle H\rangle$: $-0.56$ eV/cell}
-  \credit{MOF-5 + 50 H$_2$O, 200 K. Points are 25 ps block means from one trajectory.}
+  \revealtext{2}{%
+    \takeaway{Mean $T$: 200.10 K \hspace{8mm} Late minus early $\langle H\rangle$: $-0.56$ eV/cell}
+  }
+  \figurecaption{MOF-5 + 50 H$_2$O, 200 K. Points are 25 ps block means from one trajectory.}
   \speak{1:30}{Switch explicitly to water in MOF-5, where the diagnostic is especially clear. The thermostat holds the mean temperature close to target, while enthalpy continues to decrease. The change of minus 0.559 eV compares 300--500 ps with 100--300 ps; it is not the first-to-last point difference. Volume increases by 0.187 percent between those windows. Each enthalpy point is referenced to the first block. The blocks summarize a single trajectory and are not independent replicas. This shows why checking temperature alone is insufficient.}
 \end{frame}
 
@@ -768,31 +901,33 @@
   \begin{columns}[onlytextwidth,c]
     \begin{column}{.63\textwidth}\centering
       \begin{tikzpicture}
-        \begin{axis}[talk plot,ymin=0,ymax=1.85,ytick={0,.5,1,1.5},
+        \begin{axis}[frameworktotal,width=\dimexpr\linewidth-6pt\relax,height=5.1cm,table/col sep=comma,
           legend style={font=\footnotesize,at={(.98,.02)},anchor=south east}]
-          \addplot[reference,thick,mark=square*]
+          \addplot[mofloadingfifty,densely dotted,thick,mark=square*]
             table[x=temperature_K,y=early]{data/water-diagnostic-mof5-cp-windows.csv};
           \addlegendentry{100--300 ps}
-          \addplot[model,thick,mark=triangle*]
+          \addplot[mofloadingfifty,dashed,thick,mark=triangle*]
             table[x=temperature_K,y=late]{data/water-diagnostic-mof5-cp-windows.csv};
           \addlegendentry{300--500 ps}
-          \addplot[muted,dashed,thick]
+          \addplot[mofloadingfifty,thick,mark=*,mark size=1.5pt]
             table[x=temperature_K,y=full]{data/water-diagnostic-mof5-cp-windows.csv};
           \addlegendentry{100--500 ps}
         \end{axis}
       \end{tikzpicture}
     \end{column}
     \begin{column}{.33\textwidth}
-      \heading{At 200 K}
-      Early: \textbf{0.363}\par
-      Late: \textbf{0.073}\par
-      Full: \textbf{0.218}\par\smallskip
-      {\small \unitcp}
-      \par\bigskip
-      The harmonic correction is unchanged.
+      \revealtext{2}{%
+        \heading{At 200 K}
+        Early: \textbf{0.363}\par
+        Late: \textbf{0.073}\par
+        Full: \textbf{0.218}\par\smallskip
+        {\small \unitcp}
+        \par\bigskip
+        The harmonic correction is unchanged.
+      }
     \end{column}
   \end{columns}
-  \credit{MOF-5 + 50 H$_2$O. Correlated sensitivity checks, not independent uncertainty bounds.}
+  \figurecaption{MOF-5 + 50 H$_2$O. Correlated sensitivity checks, not independent uncertainty bounds.}
   \speak{1:15}{These curves recompute the enthalpy slope after choosing different windows, with the same harmonic correction throughout. At 200 K, the derivative uses the 175 and 225 K mean enthalpies, so the sensitivity involves neighboring trajectories. The window effect is substantial but does not fully explain every irregularity or identify its physical origin. The result motivates longer independent sampling and explicit stationarity criteria before interpreting peaks as phase changes.}
 \end{frame}
 
@@ -816,18 +951,23 @@
       \end{tikzpicture}
     \end{column}
     \begin{column}{.33\textwidth}
-      \heading{Three temperatures}
-      Enthalpy keeps decreasing during production.
-      \par\bigskip
-      \heading{Structural spot checks}
-      No obvious water dissociation in the sampled frames.
+      \revealtext{2}{%
+        \heading{Three temperatures}
+        Enthalpy keeps decreasing during production.
+        \par\bigskip
+      }
+      \revealtext{3}{%
+        \heading{Structural spot checks}
+        No obvious water dissociation in the sampled frames.
+      }
     \end{column}
   \end{columns}
-  \credit{Each trajectory is referenced to its own first 25 ps block. Spot checks cannot exclude events between samples.}
+  \figurecaption{Each trajectory is referenced to its own first 25 ps block. Spot checks cannot exclude events between samples.}
   \speak{1:00}{This connects the diagnostic back to the MOF-303 experimental discrepancy. Late-minus-early enthalpy changes are minus 0.553, minus 0.363, and minus 0.795 eV per supercell at 200, 225, and 250 K. Mean temperatures remain close to target. Structural checks use nine frames per trajectory: water O--H distances range from 0.905 to 1.067 angstrom, and hydrogens remain closest to their original oxygen. This rules out obvious breakup in those samples, not all possible transient events. The data establish incomplete stationarity, not a phase transition or a complete explanation of the experimental mismatch.}
 \end{frame}
 
 \section{Improvements}
+\subsection{Convergence and validation priorities}
 \begin{frame}{1. Make convergence an explicit decision}
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.46\textwidth}
@@ -839,16 +979,20 @@
       \end{itemize}
     \end{column}
     \begin{column}{.48\textwidth}
-      \heading{Proposed workflow change}
-      \begin{itemize}
-        \item Flag unreliable averaging windows
-        \item Extend the affected temperature runs
-        \item Add independent seeds and packings
-      \end{itemize}
+      \revealtext{2}{%
+        \heading{Proposed workflow change}
+        \begin{itemize}
+          \item Flag unreliable averaging windows
+          \item Extend the affected temperature runs
+          \item Add independent seeds and packings
+        \end{itemize}
+      }
     \end{column}
   \end{columns}
   \par\bigskip
-  \takeaway{Accept a curve only when longer windows and replicas agree within the target precision.}
+  \revealtext{3}{%
+    \takeaway{Accept a curve only when longer windows and replicas agree within the target precision.}
+  }
   \speak{1:30}{The statistics module already calculates drift, split-stationarity diagnostics, block errors, autocorrelation times, and effective samples. The main opportunity is to turn those diagnostics into an explicit acceptance report before hybrid assembly. Choose tolerances based on the desired heat-capacity precision and validate them, rather than treating one arbitrary z-score as sufficient. Extend neighboring temperatures together when they enter the same derivative. Use independently inserted structures as well as new velocity seeds to test trapping in guest arrangements. Compare block-based resampling with the current Gaussian mean resampling. Replicas must be long enough to explore the relevant configurations.}
 \end{frame}
 
@@ -856,21 +1000,23 @@
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.46\textwidth}
       \heading{A concrete code limitation}
-      Unconverged post-MD structures can still reach the Hessian stage.
-      \par\bigskip
-      Reported loaded spectra contain imaginary modes.
+      Hessians can be evaluated before force convergence. The loaded spectra contain imaginary modes.
     \end{column}
     \begin{column}{.48\textwidth}
-      \heading{Proposed checks}
-      \begin{itemize}
-        \item Require force convergence before production Hessians
-        \item Inspect unstable modes and numerical sensitivity
-        \item Compare several relaxed snapshots
-      \end{itemize}
+      \revealtext{2}{%
+        \heading{Proposed checks}
+        \begin{itemize}
+          \item Require force convergence before production Hessians
+          \item Inspect unstable modes and numerical sensitivity
+          \item Compare several relaxed snapshots
+        \end{itemize}
+      }
     \end{column}
   \end{columns}
   \par\bigskip
-  \takeaway{Filtering imaginary frequencies does not demonstrate a stable minimum.}
+  \revealtext{3}{%
+    \takeaway{Filtering imaginary frequencies does not demonstrate a stable minimum.}
+  }
   \speak{1:30}{This proposal comes directly from structures.relax: a finite geometry is saved and forwarded even if the optimizer exhausts its step budget, with converged false in its metadata. That behavior differs from the fresh-run pre-MD relaxation, which already stops on force failure. Preserve failed structures for diagnosis and restart, but gate production Hessians on force convergence. Then test Hessian precision, graph hops, and force thresholds systematically; none should be silently changed to fit memory. Inspect eigenvectors to separate residual instability from numerical artifacts. Repeat quenches from different snapshots and temperatures to test the single-400-K-spectrum assumption. Force convergence alone still does not guarantee positive curvature, and committee members share the central-model geometry.}
 \end{frame}
 
@@ -878,21 +1024,23 @@
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.46\textwidth}
       \heading{Current shortcut}
-      Reuse the central trajectory to estimate committee enthalpies.
-      \par\bigskip
-      Low overlap can make reweighting unreliable.
+      Reweighting a shared trajectory can fail when committee members sample different configurations.
     \end{column}
     \begin{column}{.48\textwidth}
-      \heading{Proposed validation}
-      \begin{itemize}
-        \item Promote overlap warnings to a quality report
-        \item Run selected committee members directly
-        \item Compare predicted spread with replica results
-      \end{itemize}
+      \revealtext{2}{%
+        \heading{Proposed validation}
+        \begin{itemize}
+          \item Promote overlap warnings to a quality report
+          \item Run selected committee members directly
+          \item Compare predicted spread with replica results
+        \end{itemize}
+      }
     \end{column}
   \end{columns}
   \par\bigskip
-  \takeaway{Separate sampling error, model variation, and unresolved systematic effects.}
+  \revealtext{3}{%
+    \takeaway{Separate sampling error, model variation, and unresolved systematic effects.}
+  }
   \speak{1:15}{The code already warns if direct reweighting has fewer than 20 weight-effective frames or if the variance of beta times the member energy difference reaches one. Weight-effective frames do not account for time correlation, and a controlled first-order expansion needs that variance to be much smaller than one. These warnings should become visible quality flags with validated acceptance criteria. Direct simulations under selected members would test the cumulant approximation and phase-space overlap. The current paired-member assembly already retains covariance between classical and harmonic contributions; do not list that as missing functionality. Independent replicas test sampling uncertainty, while reference-labeled configurations are needed to assess model calibration.}
 \end{frame}
 
@@ -904,9 +1052,9 @@
     \textbf{Question} & \textbf{Targeted test} & \textbf{What it clarifies}\\
     \midrule
     Potential sensitivity & PET-SOL for water & Model dependence\\
-    Quantum effects & PIMD on selected cases & Hybrid approximation\\
-    Derivative bias & Refine the temperature grid & Slope convergence\\
-    Experimental mismatch & Match loading and conditions & Fair comparison\\
+    \revealtext{2}{Quantum effects} & \revealtext{2}{PIMD on selected cases} & \revealtext{2}{Hybrid approximation}\\
+    \revealtext{3}{Derivative bias} & \revealtext{3}{Refine the temperature grid} & \revealtext{3}{Slope convergence}\\
+    \revealtext{4}{Experimental mismatch} & \revealtext{4}{Match loading and conditions} & \revealtext{4}{Fair comparison}\\
     \bottomrule
   \end{tabular}
   \speak{1:15}{These are proposed tests, not completed improvements or guaranteed cures. Start with the difficult water systems after resolving the clearest convergence problems. Comparing PET-SOL can reveal potential sensitivity but cannot by itself prove which model is correct. A carefully chosen PIMD benchmark can test the missing quantum anharmonic contribution. Decreasing the temperature spacing increases derivative noise at fixed enthalpy precision, so grid refinement needs longer trajectories or more replicas. Finally match experimental composition and sealed-sample conditions. Measure computational costs before making efficiency claims.}
@@ -923,24 +1071,30 @@
       Is the enthalpy slope stable?
     \end{column}
     \begin{column}{.31\textwidth}
-      \heading{2. Spectra}
-      Converged relaxations\par
-      Multiple quenched frames
-      \par\bigskip
-      \textbf{Decision:}\par
-      Is the correction robust?
+      \revealtext{2}{%
+        \heading{2. Spectra}
+        Converged relaxations\par
+        Multiple quenched frames
+        \par\bigskip
+        \textbf{Decision:}\par
+        Is the correction robust?
+      }
     \end{column}
     \begin{column}{.31\textwidth}
-      \heading{3. Model and physics}
-      Validate reweighting\par
-      PET-SOL / PIMD tests
-      \par\bigskip
-      \textbf{Decision:}\par
-      What discrepancy remains?
+      \revealtext{3}{%
+        \heading{3. Model and physics}
+        Validate reweighting\par
+        PET-SOL / PIMD tests
+        \par\bigskip
+        \textbf{Decision:}\par
+        What discrepancy remains?
+      }
     \end{column}
   \end{columns}
   \par\bigskip
-  \takeaway{Prioritize tests that separate competing explanations.}
+  \revealtext{4}{%
+    \takeaway{Prioritize tests that separate competing explanations.}
+  }
   \speak{1:00}{Present a practical order rather than a shopping list of larger calculations. Sampling and spectral checks can proceed in parallel, but both should precede strong physical interpretation. First establish stability of the enthalpy derivative under longer windows and independent initial conditions. Next establish the sensitivity of the harmonic correction to optimization and snapshot choice. Then validate committee estimates and spend the more expensive PIMD or model-comparison budget on a small set of informative cases. The repository's separate stages and restart support make this targeted approach possible.}
 \end{frame}
 
@@ -948,13 +1102,19 @@
   \heading{Implementation}
   A reproducible pipeline connects guest insertion, NPT sampling, Hessians, and uncertainty.
   \par\bigskip
-  \heading{Results}
-  Methane follows the quantum benchmark; ZIF-8/CO$_2$ is close to calorimetry.
-  \par\bigskip
-  \heading{Priority}
-  Resolve water sampling and spectral stability before interpreting the remaining discrepancy.
-  \par\bigskip
-  \centering{\large\color{model}Thank you}
+  \revealtext{2}{%
+    \heading{Results}
+    Methane follows the quantum benchmark. ZIF-8/CO$_2$ is close to calorimetry.
+    \par\bigskip
+  }
+  \revealtext{3}{%
+    \heading{Priority}
+    Check water sampling and vibrational stability.
+    \par\bigskip
+  }
+  \revealtext{4}{%
+    \centering{\large\color{model}Thank you}
+  }
   \speak{0:45}{Close with the three contributions and limitations together. The implementation is reusable across hosts, guests, and loadings. The methane benchmark is encouraging and the carbon dioxide comparison is numerically close, with different experimental conditions. Water exposes why trajectory diagnostics and stable spectra are essential. All reported loaded results remain exploratory because of imaginary-mode filtering, and the uncertainty bands do not cover every systematic effect. Invite questions on implementation choices, convergence, or the planned validation campaign.}
 \end{frame}
 
