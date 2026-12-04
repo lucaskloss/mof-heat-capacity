@@ -764,30 +764,6 @@
 
 \section{Results}
 \subsection{Methane benchmark and calorimetry comparisons}
-\begin{frame}{Three distinctions before reading the curves}
-  \begin{columns}[onlytextwidth,T]
-    \begin{column}{.31\textwidth}
-      \heading{Loaded vs.\ empty}
-      Loaded: hybrid $c_P$\par\medskip
-      Empty: harmonic $c_V$
-    \end{column}
-    \begin{column}{.31\textwidth}
-      \revealtext{2}{%
-        \heading{Mass basis}
-        Loaded: host + guests\par\medskip
-        Empty: host only
-      }
-    \end{column}
-    \begin{column}{.31\textwidth}
-      \revealtext{3}{%
-        \heading{Calculation status}
-        We excluded imaginary modes from all loaded spectra.
-      }
-    \end{column}
-  \end{columns}
-  \par\bigskip
-  \speak{0:45}{Introduce these qualifications once before discussing agreement. A lower loaded mass-specific heat capacity does not by itself violate thermodynamics because the denominator changes. The harmonic empty reference is not an empty-framework NPT result. Imaginary modes indicate unstable directions or numerical problems that require investigation; discarding them does not establish stability. The current code requires an explicit exploratory flag and non-canonical output path for this operation. Keep that status in mind even for the best benchmark agreement.}
-\end{frame}
 
 \begin{frame}{PET-MAD follows the methane benchmark}
   \centering
@@ -921,40 +897,6 @@
   \speak{1:30}{Switch explicitly to water in MOF-5, where the diagnostic is especially clear. The thermostat holds the mean temperature close to target, while enthalpy continues to decrease. The change of minus 0.559 eV compares 300--500 ps with 100--300 ps; it is not the first-to-last point difference. Volume increases by 0.187 percent between those windows. Each enthalpy point is referenced to the first block. The blocks summarize a single trajectory and are not independent replicas. This shows why checking temperature alone is insufficient.}
 \end{frame}
 
-\begin{frame}{The averaging window changes the answer}
-  \begin{columns}[onlytextwidth,c]
-    \begin{column}{.63\textwidth}\centering
-      \begin{tikzpicture}
-        \begin{axis}[frameworktotal,width=\dimexpr\linewidth-6pt\relax,height=5.1cm,table/col sep=comma,
-          legend style={font=\footnotesize,at={(.98,.02)},anchor=south east}]
-          \addplot[mofloadingfifty,densely dotted,thick,mark=square*]
-            table[x=temperature_K,y=early]{data/water-diagnostic-mof5-cp-windows.csv};
-          \addlegendentry{100--300 ps}
-          \addplot[mofloadingfifty,dashed,thick,mark=triangle*]
-            table[x=temperature_K,y=late]{data/water-diagnostic-mof5-cp-windows.csv};
-          \addlegendentry{300--500 ps}
-          \addplot[mofloadingfifty,thick,mark=*,mark size=1.5pt]
-            table[x=temperature_K,y=full]{data/water-diagnostic-mof5-cp-windows.csv};
-          \addlegendentry{100--500 ps}
-        \end{axis}
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{.33\textwidth}
-      \revealtext{2}{%
-        \heading{At 200 K}
-        Early: \textbf{0.363}\par
-        Late: \textbf{0.073}\par
-        Full: \textbf{0.218}\par\smallskip
-        {\small \unitcp}
-        \par\bigskip
-        The harmonic correction is unchanged.
-      }
-    \end{column}
-  \end{columns}
-  \figurecaption{MOF-5 + 50 H$_2$O. Correlated sensitivity checks, not independent uncertainty bounds.}
-  \speak{1:15}{These curves recompute the enthalpy slope after choosing different windows, with the same harmonic correction throughout. At 200 K, the derivative uses the 175 and 225 K mean enthalpies, so the sensitivity involves neighboring trajectories. The window effect is substantial but does not fully explain every irregularity or identify its physical origin. The result motivates longer independent sampling and explicit stationarity criteria before interpreting peaks as phase changes.}
-\end{frame}
-
 \begin{frame}{Water-loaded MOF-303 also keeps relaxing}
   \begin{columns}[onlytextwidth,c]
     \begin{column}{.63\textwidth}\centering
@@ -992,7 +934,7 @@
 
 \section{Improvements}
 \subsection{Convergence and validation priorities}
-\begin{frame}{1. Make convergence an explicit decision}
+\begin{frame}{Make convergence an explicit decision}
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.46\textwidth}
       \heading{Already computed}
@@ -1020,54 +962,6 @@
   \speak{1:30}{The statistics module already calculates drift, split-stationarity diagnostics, block errors, autocorrelation times, and effective samples. The main opportunity is to turn those diagnostics into an explicit acceptance report before hybrid assembly. Choose tolerances based on the desired heat-capacity precision and validate them, rather than treating one arbitrary z-score as sufficient. Extend neighboring temperatures together when they enter the same derivative. Use independently inserted structures as well as new velocity seeds to test trapping in guest arrangements. Compare block-based resampling with the current Gaussian mean resampling. Replicas must be long enough to explore the relevant configurations.}
 \end{frame}
 
-\begin{frame}{2. Validate the minimum and its spectrum}
-  \begin{columns}[onlytextwidth,T]
-    \begin{column}{.46\textwidth}
-      \heading{A concrete code limitation}
-      Hessians can be evaluated before force convergence. The loaded spectra contain imaginary modes.
-    \end{column}
-    \begin{column}{.48\textwidth}
-      \revealtext{2}{%
-        \heading{Proposed checks}
-        \begin{itemize}
-          \item Require force convergence before production Hessians
-          \item Inspect unstable modes and numerical sensitivity
-          \item Compare several relaxed snapshots
-        \end{itemize}
-      }
-    \end{column}
-  \end{columns}
-  \par\bigskip
-  \revealtext{3}{%
-    \takeaway{Filtering imaginary frequencies does not demonstrate a stable minimum.}
-  }
-  \speak{1:30}{This proposal comes directly from structures.relax: a finite geometry is saved and forwarded even if the optimizer exhausts its step budget, with converged false in its metadata. That behavior differs from the fresh-run pre-MD relaxation, which already stops on force failure. Preserve failed structures for diagnosis and restart, but gate production Hessians on force convergence. Then test Hessian precision, graph hops, and force thresholds systematically; none should be silently changed to fit memory. Inspect eigenvectors to separate residual instability from numerical artifacts. Repeat quenches from different snapshots and temperatures to test the single-400-K-spectrum assumption. Force convergence alone still does not guarantee positive curvature, and committee members share the central-model geometry.}
-\end{frame}
-
-\begin{frame}{3. Validate the uncertainty approximation}
-  \begin{columns}[onlytextwidth,T]
-    \begin{column}{.46\textwidth}
-      \heading{Current shortcut}
-      Reweighting a shared trajectory can fail when committee members sample different configurations.
-    \end{column}
-    \begin{column}{.48\textwidth}
-      \revealtext{2}{%
-        \heading{Proposed validation}
-        \begin{itemize}
-          \item Promote overlap warnings to a quality report
-          \item Run selected committee members directly
-          \item Compare predicted spread with replica results
-        \end{itemize}
-      }
-    \end{column}
-  \end{columns}
-  \par\bigskip
-  \revealtext{3}{%
-    \takeaway{Separate sampling error, model variation, and unresolved systematic effects.}
-  }
-  \speak{1:15}{The code already warns if direct reweighting has fewer than 20 weight-effective frames or if the variance of beta times the member energy difference reaches one. Weight-effective frames do not account for time correlation, and a controlled first-order expansion needs that variance to be much smaller than one. These warnings should become visible quality flags with validated acceptance criteria. Direct simulations under selected members would test the cumulant approximation and phase-space overlap. The current paired-member assembly already retains covariance between classical and harmonic contributions; do not list that as missing functionality. Independent replicas test sampling uncertainty, while reference-labeled configurations are needed to assess model calibration.}
-\end{frame}
-
 \begin{frame}{Then test the physical assumptions}
   \centering
   \renewcommand{\arraystretch}{1.6}
@@ -1087,7 +981,7 @@
 \begin{frame}{A focused plan for the next campaign}
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.31\textwidth}
-      \heading{1. Sampling}
+      \heading{Sampling}
       Longer water trajectories\par
       Independent replicas
       \par\bigskip
@@ -1096,19 +990,17 @@
     \end{column}
     \begin{column}{.31\textwidth}
       \revealtext{2}{%
-        \heading{2. Spectra}
-        Converged relaxations\par
-        Multiple quenched frames
+        \heading{Physics}
+        PIMD to validate the hybrid method with classical MD, especially at lower temperatures
         \par\bigskip
         \textbf{Decision:}\par
-        Is the correction robust?
+        Are quantum effects important?
       }
     \end{column}
     \begin{column}{.31\textwidth}
       \revealtext{3}{%
-        \heading{3. Model and physics}
-        Validate reweighting\par
-        PET-SOL / PIMD tests
+        \heading{Model and physics}
+        PET-SOL for polar guest molecules such as H$_2$O
         \par\bigskip
         \textbf{Decision:}\par
         What discrepancy remains?
@@ -1116,13 +1008,11 @@
     \end{column}
   \end{columns}
   \par\bigskip
-  \revealtext{4}{%
-    \takeaway{Prioritize tests that separate competing explanations.}
-  }
   \speak{1:00}{Present a practical order rather than a shopping list of larger calculations. Sampling and spectral checks can proceed in parallel, but both should precede strong physical interpretation. First establish stability of the enthalpy derivative under longer windows and independent initial conditions. Next establish the sensitivity of the harmonic correction to optimization and snapshot choice. Then validate committee estimates and spend the more expensive PIMD or model-comparison budget on a small set of informative cases. The repository's separate stages and restart support make this targeted approach possible.}
 \end{frame}
 
-\begin{frame}{What this project establishes}
+\section{Conclusion}
+\begin{frame}{Conclusion}
   \heading{Implementation}
   A reproducible pipeline connects guest insertion, NPT sampling, Hessians, and uncertainty.
   \par\bigskip
@@ -1136,10 +1026,13 @@
     Check water sampling and vibrational stability.
     \par\bigskip
   }
-  \revealtext{4}{%
-    \centering{\large\color{model}Thank you}
-  }
-  \speak{0:45}{Close with the three contributions and limitations together. The implementation is reusable across hosts, guests, and loadings. The methane benchmark is encouraging and the carbon dioxide comparison is numerically close, with different experimental conditions. Water exposes why trajectory diagnostics and stable spectra are essential. All reported loaded results remain exploratory because of imaginary-mode filtering, and the uncertainty bands do not cover every systematic effect. Invite questions on implementation choices, convergence, or the planned validation campaign.}
+  \speak{0:45}{The implementation is reusable across hosts, guests, and loadings. The methane benchmark is encouraging and the carbon dioxide comparison is numerically close, with different experimental conditions. Water exposes why trajectory diagnostics and stable spectra are essential. All reported loaded results remain exploratory because of imaginary-mode filtering, and the uncertainty bands do not cover every systematic effect.}
+\end{frame}
+
+\begin{frame}[c]
+  \centering
+  {\Huge\bfseries\color{model}Thank you\par}
+  \speak{0:05}{Invite questions on implementation choices, convergence, or the planned validation campaign.}
 \end{frame}
 
 \end{document}
