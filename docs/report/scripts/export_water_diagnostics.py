@@ -1,4 +1,4 @@
-"""Export water convergence checks from existing logs and sampled dump frames.
+"""Export water convergence checks and matched methane thermodynamic traces.
 
 Run from the repository root with
 ``PYTHONPATH=. python docs/report/scripts/export_water_diagnostics.py``.
@@ -26,6 +26,7 @@ ROOT = REPORT.parents[1]
 MODEL = 'pet-mad-1.5-s-40nn'
 TEMPERATURES = np.arange(175, 426, 25)
 BAR_A3_TO_EV = 6.241509074e-7
+TRACE_GUESTS = {'50h2o': 'water', '50ch4': 'methane'}
 
 
 def write_rows(path, rows):
@@ -102,7 +103,7 @@ def main():
                     volume_change_percent=100 * (thermo['volume_A3'][masks['late']].mean() / thermo['volume_A3'][masks['early']].mean() - 1)))
                 provenance.append(str(thermo_path.relative_to(ROOT)))
                 selected_temperatures = (200,) if short == 'mof5' else (200, 225, 250)
-                if temperature in selected_temperatures and guest == '50h2o':
+                if temperature in selected_temperatures and guest in TRACE_GUESTS:
                     first_block = (times >= 100) & (times < 125)
                     baseline = enthalpy[first_block].mean()
                     baseline_volume = thermo['volume_A3'][first_block].mean()
@@ -115,7 +116,7 @@ def main():
                             delta_enthalpy_eV=float(enthalpy[mask].mean() - baseline),
                             delta_volume_percent=float(100 * (thermo['volume_A3'][mask].mean() / baseline_volume - 1)),
                         ))
-                    write_rows(destination / f'water-diagnostic-{short}-{temperature}K.csv', blocks)
+                    write_rows(destination / f'{TRACE_GUESTS[guest]}-diagnostic-{short}-{temperature}K.csv', blocks)
                 if guest != '50h2o':
                     continue
                 mass = summary['metadata']['total_mass_amu']

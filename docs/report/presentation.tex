@@ -110,7 +110,7 @@
 
 \begin{frame}[plain]
   \begin{columns}[onlytextwidth,c]
-    \begin{column}{.65\textwidth}
+    \begin{column}{.55\textwidth}
       \includegraphics[width=2cm]{figures/epfl.png}\par\bigskip
       {\LARGE\bfseries\inserttitle\par}\bigskip
       \textbf{\insertauthor}\par
@@ -118,27 +118,33 @@
       Co-supervisor: Qianjun Xu\par
       External expert: Prof.\ Randall Snurr
     \end{column}
-    \begin{column}{.31\textwidth}
+    \begin{column}{.43\textwidth}
       \centering
-      \includegraphics[height=2.25cm,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}\par
-      \smallskip
-      \includegraphics[height=2.25cm,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/zif8-54co2.png}\par
-      \smallskip
-      \includegraphics[height=2.25cm,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/mof303-50h2o.png}
-      \figurecaption{\chemiscopecredit}
+      \includegraphics[height=2.75cm,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}%
+      \hspace{.25cm}%
+      \includegraphics[height=2.75cm,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/zif8-54co2.png}\par
+      \medskip
+      \includegraphics[height=2.75cm,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/mof303-50h2o.png}
     \end{column}
   \end{columns}
   \speak{0:25}{The images show methane in MOF-5, carbon dioxide in ZIF-8, and water in MOF-303. Our question is how the heat capacity of a crystal and its guests changes as we fill the pores.}
 \end{frame}
 
 \begin{frame}{Table of contents}
-  \ifpresenternotes
-    \tableofcontents
-  \else
-    % Beamer pauses before the first section, so start it on overlay 1.
-    \setcounter{beamerpauses}{0}%
-    \tableofcontents[pausesections]
+  \ifpresenternotes\else
+    \addtobeamertemplate{section in toc}
+      {\begin{uncoverenv}<\inserttocsectionnumber->}{\end{uncoverenv}}
+    \addtobeamertemplate{subsection in toc}
+      {\begin{uncoverenv}<\inserttocsectionnumber->}{\end{uncoverenv}}
   \fi
+  \begin{columns}[onlytextwidth,T]
+    \begin{column}{.48\textwidth}
+      \tableofcontents[sections={1-3}]
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \tableofcontents[sections={4-5}]
+    \end{column}
+  \end{columns}
   \speak{0:20}{Start with the heat-capacity question, then introduce the models and the workflow. The results compare simulations with literature benchmarks and calorimetry. Close with the convergence and validation work that those comparisons motivate.}
 \end{frame}
 
@@ -435,9 +441,7 @@
   \includegraphics[width=.79\linewidth]{figures/pet/truncation.pdf}
   \figurecaption{Benchmarks versus dense differentiation from \href{https://arxiv.org/abs/2609.20510v1}{Langer et al. (2026), Fig.~2}.}
   \medskip
-  \revealtext{2}{%
-    {\small \textbf{PET-S at three hops}: $C_V$ error below 0.1\% at 300 K for most benchmark structures and a 13$\times$ median speedup. Loaded systems need their own convergence checks.\par}
-  }
+  {\small \textbf{PET-S at three hops}: $C_V$ error below 0.1\% at 300 K for most benchmark structures and a 13$\times$ median speedup. Loaded systems need their own convergence checks.\par}
   \speak{1:00}{Follow the green diamonds for PET-S. Left to right, the panels show relative Hessian error, relative harmonic heat-capacity error at 300 K, and end-to-end speedup, all against dense automatic differentiation. The large markers show medians and the small markers show individual structures. PET-S has the same seven-hop full range as our three-layer models. In the published benchmark, most structures passed the 0.1 percent heat-capacity threshold at three hops, but the slowest-converging zeolite needed four. The published timings come from an H100. This motivates the production setting as a cost--accuracy trade-off. Validating it for our loaded cells would require comparing their harmonic corrections at three and more hops.}
 \end{frame}
 
@@ -769,9 +773,7 @@
   \centering
   \resizebox{\linewidth}{!}{\moffivepanels{pet-mad}{PET-MAD}}
   \figurecaption{Dashed curves from \href{https://doi.org/10.1021/acs.jctc.8b01297}{Kapil et al. (2019)}. Empty-MOF-5 calorimetry from \href{https://doi.org/10.1016/j.micromeso.2013.11.015}{Ming et al. (2014)}. Shading shows standard uncertainty.}
-  \revealtext{2}{%
-    \takeaway{At 300 K, 50 to 150 methane molecules per cell raises $c_P$ from 0.93 to 1.16 \unitcp.}
-  }
+  \takeaway{At 300 K, 50 to 150 methane molecules per cell raises $c_P$ from 0.93 to 1.16 \unitcp.}
   \speak{1:15}{Read across the three panels from 50 to 150 methane molecules per cell. The axes use the same scale, so compare the solid curves at 300 K. The values use total loaded-system mass. The colored dashed curves are the QuickFF path integral benchmark digitized and interpolated to our temperature grid. The gray curves and open squares give empty-framework references. The loaded curves show that the combined potential and hybrid approximation can reproduce the benchmark over 200 to 400 K. Agreement tests the combined prediction.}
 \end{frame}
 
@@ -779,9 +781,7 @@
   \centering
   \resizebox{\linewidth}{!}{\moffivepanels{pet-sol}{PET-SOL}}
   \figurecaption{Dashed curves from \href{https://doi.org/10.1021/acs.jctc.8b01297}{Kapil et al. (2019)}. Empty-MOF-5 calorimetry from \href{https://doi.org/10.1016/j.micromeso.2013.11.015}{Ming et al. (2014)}. Shading shows standard uncertainty.}
-  \revealtext{2}{%
-    \takeaway{At 300 K, both PET models are within 0.043 \unitcp\ of the benchmark at all three loadings.}
-  }
+  \takeaway{At 300 K, both PET models are within 0.043 \unitcp\ of the benchmark at all three loadings.}
   \speak{1:00}{The figure uses the same axes, colors and references as the PET-MAD slide. PET-SOL also predicts higher heat capacities as more methane is added. Compare the solid and dashed curves in each panel before turning to the table of deviations over the full temperature range.}
 \end{frame}
 
@@ -821,7 +821,7 @@
 \begin{frame}{Water gives a less regular heat-capacity curve}
   \centering
   \moffiveadditional
-  \par\revealtext{2}{{\small Water shows larger changes at low temperature.\par}}
+  \par{\small Water shows larger changes at low temperature.\par}
   \figurecaption{Empty-MOF-5 calorimetry from \href{https://doi.org/10.1016/j.micromeso.2013.11.015}{Ming et al. (2014)}. Loaded curves use the total mass and empty curves use the framework mass.}
   \speak{1:15}{Holding the framework and guest count fixed makes the change of guest easier to inspect, but the guest masses still differ. The open squares show empty-framework calorimetry. Carbon dioxide looks relatively smooth and approaches the empty mass-specific reference at high temperature. Water is less regular, especially at low temperature. Both panels use the same vertical scale and the report clips uncertainty bands at zero. The trajectory diagnostics later in the talk test whether the water curves are sensitive to sampling.}
 \end{frame}
@@ -830,9 +830,7 @@
   \centering
   \resizebox{.86\linewidth}{!}{\zifeighttotal}
   \figurecaption{Loaded CO$_2$ calorimetry from \href{https://doi.org/10.1021/jacs.9b13883}{Rosen et al. (2020)}. Empty ZIF-8 data from \href{https://doi.org/10.1016/j.jct.2019.05.008}{Rosen et al. (2019)}.}
-  \revealtext{2}{%
-    \takeaway{At 300 K, CO$_2$ gives $0.967\pm0.151$ (simulation) and $1.007\pm0.020$ (interpolated experiment), in \unitcp.}
-  }
+  \takeaway{At 300 K, CO$_2$ gives $0.967\pm0.151$ (simulation) and $1.007\pm0.020$ (interpolated experiment), in \unitcp.}
   \speak{1:15}{Focus on the right panel. The simulation has 54 carbon dioxide molecules per supercell, giving 0.5625 mol per mol of ZIF-8, compared with the experimental 0.56. The plot uses total loaded-sample mass for both. State the room-temperature comparison and point out that the simulation uncertainty is much wider than the experimental measurement uncertainty. The interpolated experimental uncertainty does not include an additional interpolation error. Agreement is numerical evidence for this case, qualified by the different conditions on the next slide.}
 \end{frame}
 
@@ -843,16 +841,13 @@
     \toprule
     & \textbf{Simulation} & \textbf{Calorimetry}\\
     \midrule
-    CO$_2$ loading & 0.5625 mol/mol & 0.56 mol/mol\\
+    CO$_2$ loading & $54/96=0.5625$ mol/mol & 0.56 mol/mol\\
     System & Periodic loaded crystal & Crystal + possible free gas\\
     Conditions & Constant pressure, 1 bar & Sealed pan\\
     Observable & $C_P$ & Whole-sample $C_V$ (approx.)\\
     \bottomrule
   \end{tabular}
-  \par\bigskip
-  \revealtext{2}{%
-    \takeaway{Close values support the comparison; the observables are not identical.}
-  }
+  \takeaway{\small Both curves use the loaded sample mass. A sealed-cell model would fix the total CO$_2$ and allow exchange between the pores and free gas.}
   \credit{ZIF-8/CO$_2$ measurement conditions: \href{https://doi.org/10.1021/jacs.9b13883}{Rosen et al. (2020)}.}
   \speak{1:00}{The simulation places all guests in the periodic framework. The experimental pan may also contain gas outside the crystals, and its initial sealing pressure is not maintained throughout the temperature scan. The measured heat capacity is approximately constant volume for the whole sealed sample when pan expansion is neglected. These differences do not invalidate comparison, but they prevent treating a four-percent discrepancy as a clean model error. Future validation should match composition, normalization, and thermodynamic boundary conditions explicitly.}
 \end{frame}
@@ -861,108 +856,92 @@
   \centering
   \mofthreethreetotals
   \figurecaption{Calorimetry from \href{https://doi.org/10.1016/j.icheatmasstransfer.2025.109088}{Abu El-maaty et al. (2025)}. $q$ is the fraction of saturated water loading.}
-  \revealtext{2}{%
-    \takeaway{The simulated water loading ($q=16.76\%$) lies between the two experimental loadings.}
-  }
-  \speak{1:15}{Focus on the water panel at right. The simulation contains 50 waters in the MOF-303 supercell. Its water-to-host mass ratio is 0.07106; using the experimental saturation ratio gives 16.76 percent of saturated loading. The two experimental compositions bracket this value. Following their loading trend would suggest an intermediate heat capacity, but the simulated curve is lower. Experimental uncertainties were not supplied, so no error bars are invented. This discrepancy cannot by itself distinguish sampling error, potential error, spectral filtering, or missing quantum anharmonicity.}
+  \figurecaption{50 H$_2$O per supercell gives 0.0711 g water per g dry MOF. Dividing by the experimental saturation loading (0.424 g/g) gives $q=16.76\%$.}
+  \takeaway{\small To match the measured loadings, simulate about 36 or 102 H$_2$O per supercell ($q=12.02\%$ or $34.25\%$).}
+  \speak{1:15}{Focus on the water panel at right. The two experimental loadings bracket the 50-water simulation. The measured fractions of saturation scale linearly with water count for the same dry supercell, giving about 36 and 102 molecules. These counts would match composition more closely. To also approach the sealed-crucible conditions, a model would fix the total water and allow it to equilibrate between the pores and the vapor space. The present curve falls below both experimental curves. Sampling, potential accuracy, spectral filtering, and missing quantum anharmonicity could all contribute.}
 \end{frame}
 
 \subsection{Trajectory diagnostics}
-\begin{frame}{Steady temperature can hide relaxation}
+\pgfplotsset{trajectory plot/.style={
+  talk plot,width=\dimexpr\linewidth-16pt\relax,height=4.3cm,
+  xmin=100,xmax=500,xtick={100,300,500},xlabel={Time (ps)},
+  scaled y ticks=false,title style={font=\small},
+}}
+\newcommand{\guesttraces}[2]{%
+  \addplot[reference,thick,mark=*,mark size=1.2pt]
+    table[x=time_ps,y=#2]{data/water-diagnostic-#1.csv};
+  \addplot[model,thick,dashed,mark=square*,mark size=1.2pt]
+    table[x=time_ps,y=#2]{data/methane-diagnostic-#1.csv};
+}
+\newcommand{\trajectorycaption}[1]{%
+  \figurecaption{#1. \textcolor{reference}{H$_2$O (solid)} and
+    \textcolor{model}{CH$_4$ (dashed)}. Each curve uses 25 ps block means from one trajectory.
+    Changes are relative to that trajectory's first block.}%
+}
+
+\begin{frame}{Methane shows less enthalpy drift in MOF-5}
   \begin{columns}[onlytextwidth,T]
-    \begin{column}{.49\textwidth}\centering
+    \begin{column}{.32\textwidth}\centering
       \begin{tikzpicture}
-        \begin{axis}[talk plot,width=\dimexpr\linewidth-21pt\relax,height=4.65cm,xmin=100,xmax=500,xtick={100,300,500},
-          xlabel={Time (ps)},ylabel={Temperature (K)},ymin=198.5,ymax=201.5,ytick={199,200,201}]
-          \addplot[model,thick,mark=*,mark size=1.5pt]
-            table[x=time_ps,y=temperature_K]{data/water-diagnostic-mof5-200K.csv};
-          \addplot[muted,dashed,domain=100:500] {200};
+        \begin{axis}[trajectory plot,ylabel={Temperature (K)},
+          ymin=198.5,ymax=201.5,ytick={199,200,201}]
+          \addplot[muted,densely dotted,domain=100:500] {200};
+          \guesttraces{mof5-200K}{temperature_K}
         \end{axis}
       \end{tikzpicture}
     \end{column}
-    \begin{column}{.49\textwidth}\centering
+    \begin{column}{.32\textwidth}\centering
       \begin{tikzpicture}
-        \begin{axis}[talk plot,width=\dimexpr\linewidth-21pt\relax,height=4.65cm,xmin=100,xmax=500,xtick={100,300,500},
-          xlabel={Time (ps)},ylabel={$\Delta H$ (eV/cell)},ymin=-1.2,ymax=.16,ytick={-1,-.5,0}]
-          \addplot[reference,thick,mark=*,mark size=1.5pt]
-            table[x=time_ps,y=delta_enthalpy_eV]{data/water-diagnostic-mof5-200K.csv};
+        \begin{axis}[trajectory plot,ylabel={$\Delta H$ (eV/cell)},
+          ymin=-1.2,ymax=.4,ytick={-1,-.5,0}]
+          \guesttraces{mof5-200K}{delta_enthalpy_eV}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.32\textwidth}\centering
+      \begin{tikzpicture}
+        \begin{axis}[trajectory plot,ylabel={$\Delta V$ (\%)},
+          ymin=-.25,ymax=.7,ytick={-.2,0,.2,.4,.6}]
+          \guesttraces{mof5-200K}{delta_volume_percent}
         \end{axis}
       \end{tikzpicture}
     \end{column}
   \end{columns}
-  \revealtext{2}{%
-    \takeaway{Mean $T$: 200.10 K \hspace{8mm} Late minus early $\langle H\rangle$: $-0.56$ eV/cell}
-  }
-  \figurecaption{MOF-5 + 50 H$_2$O, 200 K. Points are 25 ps block means from one trajectory.}
-  \speak{1:30}{Switch explicitly to water in MOF-5, where the diagnostic is especially clear. The thermostat holds the mean temperature close to target, while enthalpy continues to decrease. The change of minus 0.559 eV compares 300--500 ps with 100--300 ps; it is not the first-to-last point difference. Volume increases by 0.187 percent between those windows. Each enthalpy point is referenced to the first block. The blocks summarize a single trajectory and are not independent replicas. This shows why checking temperature alone is insufficient.}
+  \trajectorycaption{MOF-5 at 200 K with 50 guests per cell, PET-MAD at 1 bar}
+  \speak{1:30}{The thermostat keeps both means near 200 K: 200.10 K for water and 200.01 K for methane. Late-minus-early differences compare 300--500 ps with 100--300 ps. Water enthalpy falls by 0.559 eV per cell and volume increases by 0.187 percent. Methane enthalpy rises by 0.069 eV per cell and volume increases by 0.050 percent. Both enthalpy and volume shifts are smaller for methane. Each guest is represented by one trajectory, so the comparison gives a sampling diagnostic at this condition.}
 \end{frame}
 
-\begin{frame}{Water-loaded MOF-303 also keeps relaxing}
-  \begin{columns}[onlytextwidth,c]
-    \begin{column}{.63\textwidth}\centering
-      \begin{tikzpicture}
-        \begin{axis}[talk plot,width=\dimexpr\linewidth-21pt\relax,xmin=100,xmax=500,xtick={100,200,300,400,500},
-          xlabel={Time (ps)},ylabel={$\Delta H$ (eV/cell)},
-          legend style={font=\footnotesize,at={(.98,.98)},anchor=north east}]
-          \addplot[model,thick,mark=*,mark size=1.5pt]
-            table[x=time_ps,y=delta_enthalpy_eV]{data/water-diagnostic-mof303-200K.csv};
-          \addlegendentry{200 K}
-          \addplot[reference,thick,mark=square*,mark size=1.5pt]
-            table[x=time_ps,y=delta_enthalpy_eV]{data/water-diagnostic-mof303-225K.csv};
-          \addlegendentry{225 K}
-          \addplot[accent,thick,mark=triangle*,mark size=1.5pt]
-            table[x=time_ps,y=delta_enthalpy_eV]{data/water-diagnostic-mof303-250K.csv};
-          \addlegendentry{250 K}
-        \end{axis}
-      \end{tikzpicture}
+\newcommand{\mofenthalpycomparison}[3]{%
+  \begin{tikzpicture}
+    \begin{axis}[trajectory plot,title={#1 K},#3,
+      ymin=-1.8,ymax=.5,ytick={-1.5,-1,-.5,0}]
+      \guesttraces{mof303-#1K}{delta_enthalpy_eV}
+    \end{axis}
+  \end{tikzpicture}
+  \par{\scriptsize #2 eV/cell\par}
+}
+
+\begin{frame}{Methane shows less enthalpy drift in MOF-303}
+  \begin{columns}[onlytextwidth,T]
+    \begin{column}{.32\textwidth}\centering
+      \mofenthalpycomparison{200}{$-0.55$ / $+0.06$}{ylabel={$\Delta H$ (eV/cell)}}
     \end{column}
-    \begin{column}{.33\textwidth}
-      \revealtext{2}{%
-        \heading{Three temperatures}
-        Enthalpy keeps decreasing during production.
-        \par\bigskip
-      }
-      \revealtext{3}{%
-        \heading{Structural spot checks}
-        No obvious water dissociation in the sampled frames.
-      }
+    \begin{column}{.32\textwidth}\centering
+      \mofenthalpycomparison{225}{$-0.36$ / $-0.01$}{ylabel={$\Delta H$ (eV/cell)}}
+    \end{column}
+    \begin{column}{.32\textwidth}\centering
+      \mofenthalpycomparison{250}{$-0.79$ / $+0.05$}{ylabel={$\Delta H$ (eV/cell)}}
     \end{column}
   \end{columns}
-  \figurecaption{Each trajectory is referenced to its own first 25 ps block. Spot checks cannot exclude events between samples.}
-  \speak{1:00}{This connects the diagnostic back to the MOF-303 experimental discrepancy. Late-minus-early enthalpy changes are minus 0.553, minus 0.363, and minus 0.795 eV per supercell at 200, 225, and 250 K. Mean temperatures remain close to target. Structural checks use nine frames per trajectory: water O--H distances range from 0.905 to 1.067 angstrom, and hydrogens remain closest to their original oxygen. This rules out obvious breakup in those samples, not all possible transient events. The data establish incomplete stationarity, not a phase transition or a complete explanation of the experimental mismatch.}
+  \figurecaption{Values below panels give late minus early $\langle H\rangle$ (H$_2$O / CH$_4$).}
+  \trajectorycaption{MOF-303 supercell with 50 guests per cell, PET-MAD at 1 bar}
+  \speak{1:15}{The late-minus-early enthalpy changes again compare 300--500 ps with 100--300 ps. The methane shifts are smaller at each temperature. Both guests have mean temperatures within 0.26 K of their targets. In order of increasing temperature, late-minus-early volume changes for water are 0.087, 0.153, and 0.318 percent. For methane they are approximately minus 0.002, 0.000, and 0.016 percent. Water structural spot checks use nine frames per trajectory. O--H distances range from 0.905 to 1.067 angstrom, and hydrogens remain closest to their original oxygen in those frames.}
 \end{frame}
 
-\section{Improvements}
+\section{Conclusion}
 \subsection{Convergence and validation priorities}
-\begin{frame}{Make convergence an explicit decision}
-  \begin{columns}[onlytextwidth,T]
-    \begin{column}{.46\textwidth}
-      \heading{Already computed}
-      \begin{itemize}
-        \item Enthalpy and volume drift
-        \item Early/late mean differences
-        \item Autocorrelation and effective samples
-      \end{itemize}
-    \end{column}
-    \begin{column}{.48\textwidth}
-      \revealtext{2}{%
-        \heading{Proposed workflow change}
-        \begin{itemize}
-          \item Flag unreliable averaging windows
-          \item Extend the affected temperature runs
-          \item Add independent seeds and packings
-        \end{itemize}
-      }
-    \end{column}
-  \end{columns}
-  \par\bigskip
-  \revealtext{3}{%
-    \takeaway{Accept a curve only when longer windows and replicas agree within the target precision.}
-  }
-  \speak{1:30}{The statistics module already calculates drift, split-stationarity diagnostics, block errors, autocorrelation times, and effective samples. The main opportunity is to turn those diagnostics into an explicit acceptance report before hybrid assembly. Choose tolerances based on the desired heat-capacity precision and validate them, rather than treating one arbitrary z-score as sufficient. Extend neighboring temperatures together when they enter the same derivative. Use independently inserted structures as well as new velocity seeds to test trapping in guest arrangements. Compare block-based resampling with the current Gaussian mean resampling. Replicas must be long enough to explore the relevant configurations.}
-\end{frame}
 
-\begin{frame}{Then test the physical assumptions}
+\begin{frame}{Test different parameters}
   \centering
   \renewcommand{\arraystretch}{1.6}
   \begin{tabular}{lll}
@@ -978,7 +957,7 @@
   \speak{1:15}{These are proposed tests, not completed improvements or guaranteed cures. Start with the difficult water systems after resolving the clearest convergence problems. Comparing PET-SOL can reveal potential sensitivity but cannot by itself prove which model is correct. A carefully chosen PIMD benchmark can test the missing quantum anharmonic contribution. Decreasing the temperature spacing increases derivative noise at fixed enthalpy precision, so grid refinement needs longer trajectories or more replicas. Finally match experimental composition and sealed-sample conditions. Measure computational costs before making efficiency claims.}
 \end{frame}
 
-\begin{frame}{A focused plan for the next campaign}
+\begin{frame}{A focused plan for future simulations}
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.31\textwidth}
       \heading{Sampling}
@@ -999,7 +978,7 @@
     \end{column}
     \begin{column}{.31\textwidth}
       \revealtext{3}{%
-        \heading{Model and physics}
+        \heading{Model}
         PET-SOL for polar guest molecules such as H$_2$O
         \par\bigskip
         \textbf{Decision:}\par
@@ -1011,28 +990,27 @@
   \speak{1:00}{Present a practical order rather than a shopping list of larger calculations. Sampling and spectral checks can proceed in parallel, but both should precede strong physical interpretation. First establish stability of the enthalpy derivative under longer windows and independent initial conditions. Next establish the sensitivity of the harmonic correction to optimization and snapshot choice. Then validate committee estimates and spend the more expensive PIMD or model-comparison budget on a small set of informative cases. The repository's separate stages and restart support make this targeted approach possible.}
 \end{frame}
 
-\section{Conclusion}
-\begin{frame}{Conclusion}
-  \heading{Implementation}
-  A reproducible pipeline connects guest insertion, NPT sampling, Hessians, and uncertainty.
+\subsection{Project contributions}
+\begin{frame}{What the project achieved}
+  \heading{A reusable simulation workflow}
+  From guest insertion and NPT sampling to quantum-corrected heat capacities and uncertainty estimates across several frameworks and guests.
   \par\bigskip
   \revealtext{2}{%
-    \heading{Results}
-    Methane follows the quantum benchmark. ZIF-8/CO$_2$ is close to calorimetry.
+    \heading{Agreement with benchmarks}
+    Methane in MOF-5 follows the quantum benchmark. CO$_2$ in ZIF-8 is close to calorimetry near 300 K.
     \par\bigskip
   }
   \revealtext{3}{%
-    \heading{Priority}
-    Check water sampling and vibrational stability.
-    \par\bigskip
+    \heading{Diagnostics that guide follow-up}
+    The methane and water comparisons show how enthalpy drift can persist even when temperature stays near its target.
   }
-  \speak{0:45}{The implementation is reusable across hosts, guests, and loadings. The methane benchmark is encouraging and the carbon dioxide comparison is numerically close, with different experimental conditions. Water exposes why trajectory diagnostics and stable spectra are essential. All reported loaded results remain exploratory because of imaginary-mode filtering, and the uncertainty bands do not cover every systematic effect.}
+  \speak{0:45}{The workflow combines classical sampling with a harmonic quantum correction and can be reused across hosts, guests, and loadings. Methane in MOF-5 follows the path-integral benchmark, and the room-temperature ZIF-8 carbon dioxide result is numerically close to calorimetry under different experimental conditions. The trajectory diagnostics identify which cases need more sampling before their heat capacities can be interpreted with confidence.}
 \end{frame}
 
 \begin{frame}[c]
   \centering
   {\Huge\bfseries\color{model}Thank you\par}
-  \speak{0:05}{Invite questions on implementation choices, convergence, or the planned validation campaign.}
+  \speak{0:05}{Invite questions.}
 \end{frame}
 
 \end{document}
