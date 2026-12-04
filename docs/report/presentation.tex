@@ -4,7 +4,6 @@
 \usepackage{pgfplots}
 \usepackage{booktabs}
 \usepgfplotslibrary{groupplots,fillbetween}
-\usetikzlibrary{arrows.meta,positioning}
 \pgfplotsset{compat=1.18}
 \input{figures/results/results-mof5-panels.tex}
 \input{figures/results/results-mof5-additional.tex}
@@ -18,21 +17,19 @@
 \setbeamercolor{normal text}{fg=ink,bg=white}
 \setbeamercolor{frametitle}{fg=ink}
 \setbeamercolor{structure}{fg=model}
-\setbeamercolor{block title}{fg=model,bg=model!8}
-\setbeamercolor{block body}{fg=ink,bg=model!4}
 \setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
 \setbeamertemplate{navigation symbols}{}
 \setbeamersize{text margin left=8mm,text margin right=8mm}
 \setbeamercolor{footer}{fg=muted,bg=white}
 \setbeamerfont{section in head/foot}{size=\scriptsize}
-\setbeamercolor{section in head/foot}{fg=model,bg=model!10}
+\setbeamercolor{section in head/foot}{fg=model}
 \setbeamercolor{section in head/foot shaded}{fg=muted,bg=white}
 \setbeamertemplate{section in head/foot}{%
-  \colorbox{section in head/foot.bg}{\bfseries\insertsectionhead}%
+  \hspace{\fboxsep}\textbf{\insertsectionhead}\hspace{\fboxsep}%
 }
 \setbeamertemplate{section in head/foot shaded}{%
   \usebeamercolor[fg]{section in head/foot shaded}%
-  \colorbox{section in head/foot shaded.bg}{\insertsectionhead}%
+  \hspace{\fboxsep}\insertsectionhead\hspace{\fboxsep}%
 }
 \setbeamertemplate{footline}{%
   \leavevmode
@@ -60,15 +57,14 @@
 \newcommand{\credit}[1]{\par\medskip{\footnotesize\color{muted}#1\par}}
 \newcommand{\figurecaption}[1]{\par\smallskip{\scriptsize\color{muted}#1\par}}
 \newcommand{\chemiscopecredit}{Rendered with \href{https://doi.org/10.21105/joss.10380}{Chemiscope (Chorna et al., 2026)}.}
-\newcommand{\takeaway}[1]{\begin{block}{}\centering #1\end{block}}
-\newenvironment{blockequation}{%
-  \begin{block}{}%
+\newcommand{\takeaway}[1]{\par\medskip{\centering #1\par}}
+\newenvironment{compactequation}{%
     \setlength{\abovedisplayskip}{1pt}%
     \setlength{\belowdisplayskip}{1pt}%
     \setlength{\abovedisplayshortskip}{1pt}%
     \setlength{\belowdisplayshortskip}{1pt}%
     \begin{equation}%
-}{\end{equation}\end{block}}
+}{\end{equation}}
 \newcommand{\speak}[2]{\note{\textbf{Slide \insertframenumber. Suggested time: #1.}\par\medskip #2}}
 \newcommand{\revealtext}[2]{%
   \ifpresenternotes
@@ -87,12 +83,6 @@
   legend style={draw=none,fill=white,font=\footnotesize,at={(0.02,0.98)},anchor=north west},
   table/col sep=comma,
 }}
-\tikzset{
-  stage/.style={draw=model!45,fill=model!6,rounded corners=3pt,
-    align=center,text width=2.7cm,minimum height=1.05cm,font=\small},
-  flow/.style={-{Stealth[length=2mm]},thick,draw=model},
-}
-
 \newcommand{\moffivecomparison}{%
   \begin{minipage}[t]{.48\linewidth}
     \centering
@@ -277,8 +267,51 @@
 \end{frame}
 
 \section{Theory}
-\subsection{PET and molecular dynamics}
-\begin{frame}{PET combines local attention and message passing}
+\subsection{Molecular dynamics and PET}
+
+\begin{frame}{NPT ensemble}
+  With $N$, $T$ and $P_{\mathrm{ext}}$ fixed, we need the NPT ensemble.
+  A Nos\'e--Hoover thermostat controls temperature, and a MTK barostat controls the pressure.
+  \par\medskip
+  \revealtext{2}{%
+    After equilibration, an ensemble average is estimated from $M$ trajectory frames
+    \begin{equation}
+      \langle A\rangle
+      \approx \frac{1}{M}\sum_{j=1}^{M}
+      A\bigl(\mathbf R^N(t_j),\mathbf P^N(t_j)\bigr).
+      \label{eq:time-average}
+    \end{equation}
+  }
+  \revealtext{3}{%
+    The quantity of interest for the heat capacity is the enthalpy
+    \begin{equation}
+      H(\mathbf R^N,\mathbf P^N;V)
+      =\sum_{i=1}^{N}\frac{\lvert\mathbf P_i\rvert^2}{2M_i}
+      +U(\mathbf R^N)+P_{\mathrm{ext}}V.
+      \label{eq:physical-enthalpy}
+    \end{equation}
+  }
+  \speak{1:00}{Each run has a fixed guest loading and an external pressure of 1 bar. The thermostat exchanges energy with the particles and the barostat lets the periodic cell fluctuate. We use the time average after equilibration to estimate the ensemble average. For heat capacity, the observable is the physical enthalpy, including the pressure--volume term.}
+\end{frame}
+
+\begin{frame}{Classical anharmonic heat capacity}
+  We use a MLIP for the potential $U$ to drive the dynamics of the system
+  \begin{equation}
+    M_i\ddot{\mathbf R}_i=-\nabla_i U
+  \end{equation}
+  \revealtext{2}{%
+    Than classical anharmonic heat capacity can be estimated with a time average and finite differences
+    \begin{equation}
+      C_{P,\mathrm{cl}}^{anh}(T)
+      =\left(\frac{\partial\langle H\rangle}{\partial T}\right)_{N,P_{\mathrm{ext}}}
+      \simeq \frac{\langle H\rangle_{T+\Delta T}-\langle H\rangle_{T-\Delta T}}{2\Delta T}.
+      \label{eq:cp-enthalpy}
+    \end{equation}
+  }
+  \speak{0:50}{The potential drives the classical trajectories by providing forces. At each temperature we average enthalpy over equilibrated frames, then use a centered difference at fixed loading and pressure. The trajectory captures anharmonic motion. PET is the potential used here.}
+\end{frame}
+
+\begin{frame}{PET architecture}
   \begin{columns}[onlytextwidth,c]
     \begin{column}{.68\textwidth}
       \centering
@@ -305,195 +338,96 @@
   \speak{0:55}{PET approximates the Born--Oppenheimer potential-energy surface from atomic positions and species. Each atom sees a local environment containing neighbors inside a cutoff. Their chemical species and relative displacement vectors become learned features. Transformer attention combines the information within each environment, while message-passing blocks communicate between neighboring environments and extend the effective range. The same operations are reused around every atom, and scalar local readouts are summed into a total energy.}
 \end{frame}
 
-\begin{frame}{One PET energy model supplies all derivatives}
-  \begin{columns}[onlytextwidth,c]
-    \begin{column}{.62\textwidth}
-      \heading{Sum of learned local contributions}
-      {\small
-      \begin{equation}
-        \widetilde E=E_{\mathrm{self}}
-        +\sum_{k=1}^{n_{\mathrm{GNN}}}\sum_i
-        \left[H_c^{(k)}(x_i^{(k)})
-        +y_i^{\mathrm{bond}\,(k)}\right]
-      \end{equation}
-      }
-      \revealtext{2}{%
-        \heading{Consistent derivatives}
-        \begin{equation}
-          \mathbf F_i=-\frac{\partial\widetilde E}{\partial\mathbf R_i},
-          \qquad
-          H_{i\alpha,j\beta}
-          =\frac{\partial^2\widetilde E}
-          {\partial R_{i\alpha}\partial R_{j\beta}}
-        \end{equation}
-      }
-    \end{column}
-    \begin{column}{.33\textwidth}
-      \centering
-      \includegraphics[width=.67\linewidth]{figures/pet/cutoff_single.pdf}
-      \par
-      \revealtext{3}{%
-        \heading{Smooth cutoff}
-        A neighbor disappears continuously, avoiding jumps in forces and second derivatives.
-      }
-    \end{column}
-  \end{columns}
-  \figurecaption{Cutoff plot based on \href{https://arxiv.org/abs/2305.19302v3}{Pozdnyakov and Ceriotti (2023)}.}
-  \revealtext{4}{%
-    \takeaway{PET replaces repeated electronic-structure calculations during MD and Hessian evaluation.}
-  }
-  \speak{0:55}{The total PET prediction is a fitted atomic baseline plus learned central and neighbor readouts from each message-passing block. The detailed terms are not uniquely physical atomic or bond energies; only their sum is the model potential. Forces are first derivatives of this energy, stresses are cell derivatives, and Hessian entries are second Cartesian derivatives. The smooth cutoff shown on the right makes a neighbor's influence approach zero continuously at the cutoff radius. This is especially important here because small irregularities that are tolerable in energies can become amplified by differentiation. PET is much cheaper to evaluate repeatedly than electronic structure, but it remains reliable only within its learned domain.}
-\end{frame}
-
-\begin{frame}{Molecular dynamics turns forces into ensemble averages}
-  \begin{columns}[onlytextwidth,c]
-    \begin{column}{.58\textwidth}
-      \centering
-      \begin{tikzpicture}[node distance=6mm]
-        \node[stage,text width=2.4cm] (positions) {Positions +\\velocities};
-        \node[stage,text width=2.4cm,right=of positions] (forces) {PET energy,\\forces, stress};
-        \node[stage,text width=2.4cm,below=of forces] (integrate) {Velocity Verlet\\time step};
-        \node[stage,text width=2.4cm,left=of integrate] (trajectory) {Trajectory of\\configurations};
-        \draw[flow] (positions)--(forces);
-        \draw[flow] (forces)--(integrate);
-        \draw[flow] (integrate)--(trajectory);
-        \draw[flow] (trajectory)--(positions);
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{.37\textwidth}
-      \heading{NPT ensemble}
-      \textbf{Thermostat:} imposed temperature
-
-      \textbf{Barostat:} imposed pressure and fluctuating cell
-      \par\smallskip
-      \revealtext{2}{%
-        \heading{Measured quantity}
-        Average the enthalpy over the equilibrated trajectory.
-      }
-    \end{column}
-  \end{columns}
-  \begin{blockequation}
-    M_i\ddot{\mathbf R}_i=-\nabla_i U
-    \qquad
-    H=K+U+P_{\mathrm{ext}}V
-    \qquad
-    C_{P,\mathrm{cl}}=\frac{\mathrm d\langle H\rangle}{\mathrm dT}
-  \end{blockequation}
-  \speak{1:15}{Classical MD integrates Newton's equations numerically. At every time step PET supplies forces, and velocity Verlet advances positions and velocities. The thermostat and barostat modify this dynamics so that the long trajectory samples the constant-particle-number, pressure, and temperature ensemble. The cell lengths and angles can fluctuate in this project. Enthalpy combines kinetic energy, potential energy, and the external-pressure volume term. The key statistical assumption is that a sufficiently long time average represents the ensemble average. Thermostat stability alone does not establish this, because slow guest rearrangements may leave enthalpy drifting even while temperature appears steady. Nuclear quantum effects are absent from this classical trajectory and are addressed approximately by the harmonic correction.}
-\end{frame}
-
 \subsection{Vibrations and sparse Hessians}
-\begin{frame}{The Hessian converts local curvature into vibrations}
-  \begin{columns}[onlytextwidth,c]
-    \begin{column}{.59\textwidth}
-      \heading{Quadratic energy around a relaxed structure}
-      \begin{equation}
-        U(\mathbf R_0+\mathbf u)
-        \simeq U_0+\frac12\mathbf u^{\mathsf T}\mathbf H\mathbf u,
-        \qquad
-        H_{i\alpha,j\beta}
-        =\frac{\partial^2U}{\partial R_{i\alpha}\partial R_{j\beta}}
-      \end{equation}
-      \heading{Mass-weighted normal modes}
-      \begin{equation}
-        \mathbf D=\mathbf M^{-1/2}\mathbf H\mathbf M^{-1/2},
-        \qquad
-        \mathbf D\mathbf e_s=\omega_s^2\mathbf e_s
-      \end{equation}
-    \end{column}
-    \begin{column}{.36\textwidth}
-      \revealtext{2}{%
-        \heading{Positive curvature}
-        Real vibrational frequency
-        \par\medskip
-      }
-      \revealtext{3}{%
-        \heading{Near zero}
-        Translations or soft motion
-        \par\medskip
-      }
-      \revealtext{4}{%
-        \heading{Negative curvature}
-        Imaginary frequency: an unstable direction
-      }
-    \end{column}
-  \end{columns}
-  \begin{blockequation}
+\begin{frame}{Quantum harmonic heat capacity from the Hessian}
+  \heading{Quadratic energy around a relaxed structure}
+  \begin{equation}
+    U(\mathbf R_0+\mathbf u)
+    \simeq U_0+\frac12\mathbf u^{\mathsf T}\mathbf H\mathbf u,
+    \qquad
+    H_{i\alpha,j\beta}
+    =\frac{\partial^2U}{\partial R_{i\alpha}\partial R_{j\beta}}
+  \end{equation}
+  \heading{Mass-weighted normal modes}
+  \begin{equation}
+    \mathbf D=\mathbf M^{-1/2}\mathbf H\mathbf M^{-1/2},
+    \qquad
+    \mathbf D\mathbf e_s=\omega_s^2\mathbf e_s
+  \end{equation}
+  \heading{Quantum harmonic heat capacity}
+  \begin{equation}
     C_{V,\mathrm{qn}}^{\mathrm{har}}(T)
     =\sum_s k_{\mathrm B}x_s^2
     \frac{e^{x_s}}{(e^{x_s}-1)^2},
     \qquad
     x_s=\frac{\hbar\omega_s}{k_{\mathrm B}T}
-  \end{blockequation}
+  \end{equation}
   \speak{1:15}{The Hessian is the matrix of second derivatives of the potential energy with respect to all Cartesian coordinates. Around a local minimum it describes the quadratic curvature of the energy surface. After mass weighting and diagonalization, its eigenvalues give squared angular frequencies and its eigenvectors give normal modes. The thermal occupation of each frequency gives its harmonic quantum heat-capacity contribution. Translational modes should be near zero for an isolated periodic structure. A significantly negative eigenvalue produces an imaginary frequency and means that the geometry is not a stable minimum along that mode, or that the numerical Hessian is not accurate enough. This is why the imaginary modes in the reported loaded spectra are a central convergence issue.}
 \end{frame}
 
-\begin{frame}{ASD computes only the Hessian entries that can be nonzero}
-  \centering
-  \begin{tikzpicture}[node distance=5mm]
-    \node[stage,text width=2.25cm] (pattern) {Predict the\\sparsity pattern};
-    \node[stage,text width=2.25cm,right=of pattern] (color) {Color columns\\without conflicts};
-    \node[stage,text width=2.25cm,right=of color] (hvp) {Evaluate grouped\\Hessian--vector products};
-    \node[stage,text width=2.25cm,right=of hvp] (unpack) {Decompress the\\sparse Hessian};
-    \draw[flow] (pattern)--(color);
-    \draw[flow] (color)--(hvp);
-    \draw[flow] (hvp)--(unpack);
-  \end{tikzpicture}
-  \par\smallskip
+\begin{frame}{Evaluating the hybrid $C_P$}
+  In the Dulong--Petit limit, each retained vibrational mode contributes $k_{\mathrm B}$.
+  \begin{equation}
+    C_{V,\mathrm{cl}}^{\mathrm{har}}=N_{\mathrm{vib}}k_{\mathrm B}.
+    \label{eq:dulong-petit}
+  \end{equation}
+  \begin{equation}
+    \begin{aligned}
+      C_P^{\mathrm{hybrid}}(T)
+        &\simeq C_{P,\mathrm{cl}}^{\mathrm{anh}}(T)
+           + C_{V,\mathrm{qn}}^{\mathrm{har}}(T)-C_{V,\mathrm{cl}}^{\mathrm{har}} \\[.6em]
+        &\revealtext{2}{%
+           \simeq \frac{\langle H\rangle_{T+\Delta T}-\langle H\rangle_{T-\Delta T}}{2\Delta T}
+             + k_{\mathrm B}\sum_{s=1}^{N_{\mathrm{vib}}}
+                \left[\frac{x_s^2 e^{x_s}}{(e^{x_s}-1)^2}-1\right].
+         }
+    \end{aligned}
+  \end{equation}
+  \revealtext{2}{%
+    Here $x_s=\hbar\omega_s/(k_{\mathrm B}T)$ and both harmonic terms use the same loaded-system modes.\par
+  }
+  \speak{0:45}{The first line recalls the hybrid approximation. The second evaluates it using the centered enthalpy difference from classical MD and the quantum harmonic contribution of each retained mode. The minus one subtracts the classical contribution already counted by MD.}
+\end{frame}
+
+\begin{frame}{How sparsity speeds up the Hessian}
+  {\centering
+    \includegraphics[width=\linewidth,trim=0bp 152bp 0bp 0bp,clip]{figures/pet/overview.pdf}
+    \figurecaption{Exact and truncated ASD for a seven-atom chain. \href{https://arxiv.org/abs/2609.20510v1}{Langer et al. (2026), Fig.~1(a)}.}
+  }
+  \medskip
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.46\textwidth}
       \heading{Why the Hessian is sparse}
-      Only atom pairs that share an energy term can couple.
+      Atom pairs that share no local energy term have zero Hessian blocks.
     \end{column}
-    \begin{column}{.48\textwidth}
+    \begin{column}{.49\textwidth}
       \revealtext{2}{%
-        \heading{Why coloring helps}
-        One derivative evaluation recovers several nonoverlapping columns.
+        \heading{Automatic sparse differentiation}
+        Color columns with no shared nonzero rows. Recover all columns of one color from one Hessian--vector product.\par
       }
     \end{column}
   \end{columns}
-  \begin{blockequation}
-    \mathbf Y=\mathbf H\mathbf S
-    \qquad\longrightarrow\qquad
-    \mathbf H=\operatorname{decompress}
-    (\mathbf Y,\text{sparsity pattern})
-  \end{blockequation}
-  \figurecaption{ASD preserves the selected sparsity pattern exactly; the approximation enters when that pattern is truncated.}
-  \speak{1:20}{A dense Hessian has three-N rows and columns, but locality means many atom-pair blocks are structural zeros. Automatic sparse differentiation first constructs the expected nonzero pattern from the interaction graph. Two columns conflict if they can be nonzero in the same row. Graph coloring assigns the same color to columns without conflicts. A single Hessian--vector product then carries several columns at once, and the known pattern tells the decompressor where each value belongs. Symmetry provides an additional saving. For a fixed pattern, this is a derivative-compression strategy rather than a physical approximation. The physical approximation used here appears in the next slide, where the interaction pattern itself is shortened.}
+  \speak{0:55}{The Hessian contains a block for each pair of atoms. Local interactions mean many blocks are zero. In panel (a), the seed matrix groups same-color columns, and the known sparsity pattern tells us how to unpack the compressed product. The exact pattern needs five Hessian--vector products for the toy chain. Truncation reduces that to three and introduces errors from omitted couplings.}
 \end{frame}
 
-\begin{frame}{Hessian truncation trades range for computational cost}
+\begin{frame}{Hessian blocks weaken with graph distance}
   \begin{columns}[onlytextwidth,c]
-    \begin{column}{.64\textwidth}
+    \begin{column}{.69\textwidth}
       \centering
-      \includegraphics[width=.88\linewidth]{figures/pet/overview.pdf}
-      \figurecaption{Truncated ASD overview, adapted from \href{https://arxiv.org/abs/2609.20510v1}{Langer et al. (2026), Fig.~1}.}
+      \includegraphics[width=\linewidth,trim=0bp 0bp 0bp 90bp,clip]{figures/pet/overview.pdf}
+      \figurecaption{MOF-177 with PET-XS. \href{https://arxiv.org/abs/2609.20510v1}{Langer et al. (2026), Fig.~1(b--d)}.}
     \end{column}
-    \begin{column}{.32\textwidth}\small
-      \heading{Graph-hop pattern}
-      \begin{equation}
-        \mathbf A^{(k)}
-        =\bigvee_{p=1}^{k}\mathbf A^p
-      \end{equation}
-      \begin{equation}
-        \begin{gathered}
-          K_{\mathrm{full}}=2L+1=7,\\
-          k_{\mathrm{used}}=3
-        \end{gathered}
-      \end{equation}
-      \par\smallskip
+    \begin{column}{.28\textwidth}\small
+      \heading{Hops and block norms}
+      Panels (b) and (c) show distance from one atom and the corresponding Frobenius norms $\lVert\Phi_{ij}\rVert_F$. Panel (d) compares both across the Hessian.
+      \par\medskip
       \revealtext{2}{%
-        \heading{Lower cost}
-        Fewer nonzero blocks, colors, HVPs, and stored values.
-        \par\smallskip
-      }
-      \revealtext{3}{%
-        \heading{Approximation}
-        Couplings beyond three graph hops are discarded.
+        \heading{Truncation}
+        Block norms generally decrease with hop count. Our PET models reach seven hops. We retain three.\par
       }
     \end{column}
   \end{columns}
-  \speak{1:20}{With three PET message-passing layers, the complete Hessian sparsity pattern can extend to seven graph hops. Recovering that pattern increases the number of colors, Hessian--vector products, memory, and runtime. This project keeps interactions through three hops. The motivation is that Hessian block magnitudes generally decay with graph distance, so the truncated pattern can be much cheaper while retaining dominant local curvature. It remains an approximation: couplings outside the selected pattern are forced to zero even though they are present in the original PET energy, and retained blocks can be affected by omitted paths. Hop count is therefore a scientific convergence parameter. The production value of three should be checked against larger values on representative systems rather than changed only to meet resource limits.}
+  \speak{1:00}{A hop is one edge in the model's atomic neighbor graph. Panel (b) colors atoms by how many edges separate them from the marked atom. Panel (c) uses the same structure with colors showing the Frobenius norm of each pair's Hessian block. The lower triangle of panel (d) shows norms for the whole Hessian, and the upper triangle shows hops. Weak longer-range couplings motivate truncation. The illustrated MOF-177 calculation uses PET-XS. Our three-layer models have a full seven-hop pattern. The next slide shows the cost--accuracy benchmark behind keeping three hops.}
 \end{frame}
 
 \begin{frame}{Why keep three Hessian hops?}
@@ -533,23 +467,19 @@
 \end{frame}
 
 \begin{frame}{From a crystal file to a heat-capacity curve}
-  \centering
-  \begin{tikzpicture}[node distance=8mm and 9mm]
-    \node[stage] (inputs) {Host + guest\\loading + model};
-    \node[stage,right=of inputs] (prepare) {Insert guests\\prepare run files};
-    \node[stage,right=of prepare] (md) {Classical NPT\\11 temperatures};
-    \node[stage,below=of md] (analysis) {Mean enthalpy\\and diagnostics};
-    \node[stage,left=of analysis] (hessian) {Relax + Hessian\\quantum correction};
-    \node[stage,left=of hessian] (hybrid) {Hybrid curve\\and uncertainty};
-    \draw[flow] (inputs)--(prepare);
-    \draw[flow] (prepare)--(md);
-    \draw[flow] (md)--(analysis);
-    \draw[flow] (md.south west)--(hessian.north east);
-    \draw[flow] (hessian)--(hybrid);
-    \draw[flow] (analysis.south)--++(0,-.5)-|(hybrid.south);
-  \end{tikzpicture}
-  \par\bigskip
-  \speak{1:15}{Walk through the two branches. The MD branch supplies enthalpy statistics. The final 400 K snapshot supplies the loaded structure for fixed-cell relaxation and the Hessian branch. Assembly waits for both branches. Python modules separate structure preparation, simulation, and analysis, while shell entry points prepare Slurm jobs. Configurations and metadata preserve paths, seeds, host identity, and loading. The main modules are protocols.loaded, simulation.md, analysis.harmonic, and analysis.hybrid. Analysis consumes completed outputs and does not launch MD.}
+  \heading{Prepare the structure}
+  Choose a host, guest loading, and potential, then insert the guests.
+  \par\medskip
+  \revealtext{2}{%
+    \heading{Run the two calculations}
+    Sample enthalpy with classical NPT MD. Relax a representative loaded structure and compute its Hessian.\par
+  }
+  \medskip
+  \revealtext{3}{%
+    \heading{Assemble the result}
+    Add the quantum correction to the classical heat capacity and propagate uncertainty.\par
+  }
+  \speak{1:15}{Walk through the preparation, calculation and assembly steps. The MD branch supplies enthalpy statistics. The final 400 K snapshot supplies the loaded structure for fixed-cell relaxation and the Hessian branch. Assembly waits for both branches. Python modules separate structure preparation, simulation, and analysis, while shell entry points prepare Slurm jobs. Configurations and metadata preserve paths, seeds, host identity, and loading. The main modules are protocols.loaded, simulation.md, analysis.harmonic, and analysis.hybrid. Analysis consumes completed outputs and does not launch MD.}
 \end{frame}
 
 \begin{frame}{Placing guests in a crowded, periodic pore}
@@ -580,17 +510,8 @@
 \end{frame}
 
 \begin{frame}{500 ps of MD: prepare, equilibrate, measure}
-  \centering
-  \begin{tikzpicture}
-    \fill[reference!15] (0,0) rectangle (2,1);
-    \fill[model!15] (2,0) rectangle (10,1);
-    \node at (1,.5) {\small Equilibrate};
-    \node at (6,.5) {Measure enthalpy and volume};
-    \draw[flow] (0,-.15)--(10.4,-.15);
-    \node[below] at (0,-.15) {0};
-    \node[below] at (2,-.15) {100 ps};
-    \node[below] at (10,-.15) {500 ps};
-  \end{tikzpicture}
+  \heading{Trajectory schedule}
+  Equilibrate for 100 ps, then measure enthalpy and volume for 400 ps.
   \par\bigskip
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.31\textwidth}
@@ -620,15 +541,6 @@
 \end{frame}
 
 \begin{frame}{Neighboring temperatures determine the slope}
-  \centering
-  \begin{tikzpicture}
-    \node[stage] (low) {175 K\\$\langle H\rangle_{175}$};
-    \node[stage,right=12mm of low,fill=reference!8,draw=reference!45] (mid) {200 K\\reported $C_P$};
-    \node[stage,right=12mm of mid] (high) {225 K\\$\langle H\rangle_{225}$};
-    \draw[flow] (low)--(mid);
-    \draw[flow] (high)--(mid);
-  \end{tikzpicture}
-  \par\bigskip
   \begin{equation}
     C_{P,\mathrm{cl}}(200\,\mathrm{K})
     \approx \frac{\langle H\rangle_{225}-\langle H\rangle_{175}}{50\,\mathrm{K}}
@@ -651,16 +563,8 @@
 \end{frame}
 
 \begin{frame}{One relaxed structure supplies the correction}
-  \centering
-  \begin{tikzpicture}[node distance=7mm]
-    \node[stage,text width=2.45cm] (frame) {Final 400 K\\configuration};
-    \node[stage,text width=2.45cm,right=of frame] (minimum) {Fixed-cell\\FIRE relaxation};
-    \node[stage,text width=2.45cm,right=of minimum] (spectrum) {PET-JAX Hessian\\frequencies};
-    \node[stage,text width=2.45cm,right=of spectrum] (correction) {Correction at\\200--400 K};
-    \draw[flow] (frame)--(minimum);
-    \draw[flow] (minimum)--(spectrum);
-    \draw[flow] (spectrum)--(correction);
-  \end{tikzpicture}
+  \heading{From structure to spectrum}
+  Relax the final 400 K snapshot at fixed cell, then use its PET-JAX Hessian to obtain vibrational frequencies.
   \par\bigskip
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.46\textwidth}
@@ -686,20 +590,12 @@
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.47\textwidth}
       \heading{Finite MD sampling}
-      Correlated enthalpy time series\par
-      $\downarrow$\par
-      Uncertainty in mean enthalpy\par
-      $\downarrow$\par
-      Uncertainty in its temperature slope
+      Correlated enthalpy samples give uncertainty in the mean and its temperature slope.
     \end{column}
     \begin{column}{.47\textwidth}
       \revealtext{2}{%
         \heading{Potential variation}
-        64 last-layer model members (LLPR)\par
-        $\downarrow$\par
-        Member enthalpies and Hessians\par
-        $\downarrow$\par
-        Spread in predicted heat capacity
+        Enthalpies and Hessians from 64 LLPR members give the spread in predicted heat capacity.
       }
     \end{column}
   \end{columns}
