@@ -442,7 +442,137 @@
 \end{frame}
 
 \section{Implementation}
-\subsection{Models, simulation and heat capacity}
+\subsection{Systems, simulation and analysis}
+\begin{frame}{MOFs}
+  \begin{columns}[onlytextwidth,T]
+    \begin{column}{.31\textwidth}\centering
+      \includegraphics[height=2.65cm,trim=200bp 200bp 200bp 200bp,clip]{figures/frameworks/mof5-empty.png}
+      \heading{MOF-5}
+      $\mathrm{C}_{192}\mathrm{H}_{96}\mathrm{O}_{104}\mathrm{Zn}_{32}$\par
+      424 atoms\par
+      Conventional cubic cell
+    \end{column}
+    \begin{column}{.31\textwidth}\centering
+      \includegraphics[height=2.65cm,trim=400bp 400bp 400bp 400bp,clip]{figures/frameworks/mof303-empty.png}
+      \revealtext{2}{%
+        \heading{MOF-303}
+        $\mathrm{Al}_{64}\mathrm{C}_{320}\mathrm{H}_{192}\mathrm{N}_{128}\mathrm{O}_{320}$\par
+        1{,}024 atoms\par
+        $2\times2\times2$ supercell\par
+      }
+    \end{column}
+    \begin{column}{.31\textwidth}\centering
+      \includegraphics[height=2.65cm,trim=400bp 400bp 400bp 400bp,clip]{figures/frameworks/zif8-empty.png}
+      \revealtext{3}{%
+        \heading{ZIF-8}
+        $\mathrm{C}_{768}\mathrm{H}_{960}\mathrm{N}_{384}\mathrm{Zn}_{96}$\par
+        2{,}208 atoms\par
+        $2\times2\times2$ supercell\par
+      }
+    \end{column}
+  \end{columns}
+  \medskip
+  \figurecaption{Formulas and atom counts refer to the empty simulation cells. \chemiscopecredit}
+  \speak{0:40}{The conventional MOF-5 cell has an initial lattice parameter of 25.866 angstrom and contains zinc oxide nodes connected by benzene dicarboxylate linkers. MOF-303 uses aluminum--oxygen rods and pyrazole dicarboxylate linkers. ZIF-8 uses zinc and methylimidazolate in a sodalite network. We use periodic boundary conditions in all three directions.}
+\end{frame}
+
+\begin{frame}{Guest molecules}
+  \begin{columns}[onlytextwidth,T]
+    \begin{column}{.31\textwidth}\centering
+      \includegraphics[height=2.35cm,trim=825bp 825bp 825bp 825bp,clip]{figures/guests/ch4.png}
+      \heading{Methane (CH$_4$)}
+      Nonpolar
+    \end{column}
+    \begin{column}{.31\textwidth}\centering
+      \includegraphics[height=2.35cm,trim=694bp 694bp 694bp 694bp,clip]{figures/guests/co2.png}
+      \heading{Carbon dioxide (CO$_2$)}
+      Nonpolar
+    \end{column}
+    \begin{column}{.31\textwidth}\centering
+      \includegraphics[height=2.35cm,trim=884bp 884bp 833bp 833bp,clip]{figures/guests/h2o.png}
+      \heading{Water (H$_2$O)}
+      Polar
+    \end{column}
+  \end{columns}
+  \medskip
+  \figurecaption{\chemiscopecredit}
+  \speak{0:15}{The three guests are methane, carbon dioxide, and water. Water has a permanent dipole, while methane and carbon dioxide are nonpolar.}
+\end{frame}
+
+\begin{frame}{Guest-loaded MOFs}
+  \begin{columns}[onlytextwidth,T]
+    \begin{column}{.33\textwidth}\centering
+      \includegraphics[width=\linewidth,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}
+      \heading{MOF-5 with 50 CH$_4$}
+    \end{column}
+    \begin{column}{.33\textwidth}\centering
+      \includegraphics[width=\linewidth,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/mof303-50h2o.png}
+      \heading{MOF-303 with 50 H$_2$O}
+    \end{column}
+    \begin{column}{.33\textwidth}\centering
+      \includegraphics[width=\linewidth,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/zif8-54co2.png}
+      \heading{ZIF-8 with 54 CO$_2$}
+    \end{column}
+  \end{columns}
+  \figurecaption{Representative starting structures. \chemiscopecredit}
+  \speak{0:50}{The loaded structures shown here contain 674, 1174, and 2370 total atoms, from left to right. Methane in MOF-5 is compared with Kapil's path integral benchmark. Carbon dioxide in ZIF-8 has nearly matched calorimetry, and the MOF-303 water case falls between two measured loadings. Equal guest counts across different hosts do not imply equal concentrations.}
+\end{frame}
+
+\begin{frame}{Guest loadings and potentials}
+  {\centering\small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{@{}llrl@{}}
+      \toprule
+      Host & Guest & Molecules per cell & Potential \\
+      \midrule
+      MOF-5 & CH$_4$ & 50, 100, 150 & PET-MAD and PET-SOL \\
+            & CO$_2$ & 50 & PET-MAD \\
+            & H$_2$O & 50 & PET-MAD \\
+      \addlinespace
+      MOF-303 & CH$_4$ & 50 & PET-MAD \\
+              & CO$_2$ & 50 & PET-MAD \\
+              & H$_2$O & 50 & PET-MAD \\
+      \addlinespace
+      ZIF-8 & CH$_4$ & 50 & PET-MAD \\
+            & CO$_2$ & 54 & PET-MAD \\
+      \bottomrule
+    \end{tabular}\par
+  }
+  \speak{0:25}{We compare PET-MAD and PET-SOL at all three methane loadings in MOF-5. The remaining host and guest combinations use PET-MAD. Counts refer to the simulation cell.}
+\end{frame}
+
+\begin{frame}{Preparing each loaded structure}
+  \begin{columns}[onlytextwidth,c]
+    \begin{column}{.65\textwidth}
+      \small
+      \heading{Insert guests}
+      Try random poses. Keep each guest at least 1.5\,\AA{} from the host and other guests, including periodic images.
+      \par\smallskip
+      \revealtext{2}{%
+        \heading{Repack if insertion stalls}
+        Move earlier guests or restart packing. Verify all separations before MD.\par
+      }
+      \smallskip
+      \revealtext{3}{%
+        \heading{Prepare the dynamics}
+        Relax at fixed cell, then sample Maxwell--Boltzmann velocities.\par
+        \begin{compactequation}
+          p(\mathbf{v}_i)=
+          \left(\frac{m_i}{2\pi k_{\mathrm B}T}\right)^{3/2}
+          \exp\!\left(-\frac{m_i\lvert\mathbf{v}_i\rvert^2}{2k_{\mathrm B}T}\right).
+          \label{eq:maxwell-boltzmann}
+        \end{compactequation}
+        {\footnotesize $m_i$ is the mass of atom $i$, $T$ is the target temperature, and $k_{\mathrm B}$ is the Boltzmann constant.\par}
+      }
+    \end{column}
+    \begin{column}{.32\textwidth}\centering
+      \includegraphics[width=\linewidth,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}
+      \figurecaption{MOF-5 with 50 CH$_4$ before relaxation. \chemiscopecredit}
+    \end{column}
+  \end{columns}
+  \speak{0:50}{Insertion tries random positions and orientations in sequence, with a finite budget for repacking or restarting. The minimum separation is measured between atoms. The image shows the guest arrangement before relaxation. Fresh runs relax before initializing velocities, and stop if that relaxation fails to converge. Restart continuations skip fresh initialization.}
+\end{frame}
+
 \begin{frame}{PET-MAD and PET-SOL}
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.47\textwidth}
@@ -458,180 +588,178 @@
       }
     \end{column}
   \end{columns}
-  \par\smallskip
-  \revealtext{3}{%
-    Both datasets use all-electron r$^2$SCAN DFT for reference energies and forces.
-  }
   \credit{\href{https://arxiv.org/abs/2603.02089v1}{Malosso et al. (2026), Sec.~III.1}. \emph{A universal interatomic potential for solvation chemistry}, manuscript (2026), Sec.~II.}
   \speak{1:00}{Both checkpoints use the same S-size PET architecture. The PET-MAD training starts with an OMat24 model and adapts it to the all-electron MAD-1.5 references, fitting energies, atomic forces and stresses where applicable. PET-SOL starts from PET-MAD and trains all weights on the combined dataset, using energies and forces. Keeping MAD-1.5 in that pool preserves broad chemistry coverage while adding liquid-phase environments such as solvated ions and solvent interfaces. We use the trained weights directly and compare the models on methane-loaded MOF-5.}
 \end{frame}
 
-\begin{frame}{From a crystal file to a heat-capacity curve}
-  \heading{Prepare the structure}
-  Choose a host, guest loading, and potential, then insert the guests.
-  \par\medskip
-  \revealtext{2}{%
-    \heading{Run the two calculations}
-    Sample enthalpy with classical NPT MD. Relax a representative loaded structure and compute its Hessian.\par
-  }
-  \medskip
-  \revealtext{3}{%
-    \heading{Assemble the result}
-    Add the quantum correction to the classical heat capacity and propagate uncertainty.\par
-  }
-  \speak{1:15}{Walk through the preparation, calculation and assembly steps. The MD branch supplies enthalpy statistics. The final 400 K snapshot supplies the loaded structure for fixed-cell relaxation and the Hessian branch. Assembly waits for both branches. Python modules separate structure preparation, simulation, and analysis, while shell entry points prepare Slurm jobs. Configurations and metadata preserve paths, seeds, host identity, and loading. The main modules are protocols.loaded, simulation.md, analysis.harmonic, and analysis.hybrid. Analysis consumes completed outputs and does not launch MD.}
-\end{frame}
-
-\begin{frame}{Placing guests in a crowded, periodic pore}
+\begin{frame}{Shared PET architecture settings}
   \begin{columns}[onlytextwidth,c]
-    \begin{column}{.37\textwidth}
-      \centering
-      \includegraphics[width=.86\linewidth,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}
+    \begin{column}{.54\textwidth}
+      \small
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Setting & Value \\
+        \midrule
+        Cutoff $R_{\mathrm c}$ and smoothing width $\Delta_{R_{\mathrm c}}$ & 8.0, 0.5\,\AA \\
+        Message-passing and transformer layers & 3, 1 \\
+        PET feature width $d_{\mathrm{PET}}$ & 256 \\
+        Attention heads & 8 \\
+        Adaptive neighbor setting & 40 \\
+        Transformer feed-forward width & 512 \\
+        Node feature width & 1024 \\
+        \bottomrule
+      \end{tabular}
     \end{column}
-    \begin{column}{.58\textwidth}
+    \begin{column}{.38\textwidth}
       \revealtext{2}{%
-        \heading{Place}
-        Random positions and molecular orientations.
-        \par\medskip
-      }
-      \revealtext{3}{%
-        \heading{Recover}
-        Repack earlier guests when sequential insertion jams.
-        \par\medskip
-      }
-      \revealtext{4}{%
-        \heading{Validate}
-        Check periodic separations, including tilted cells.
+        \heading{Production checkpoints}
+        Both models use the small (S) architecture to reduce MD cost.\par
       }
     \end{column}
   \end{columns}
-  \figurecaption{MOF-5 with 50 methane molecules. \chemiscopecredit}
-  \speak{1:15}{The insertion code is in structures.methane, despite supporting methane, carbon dioxide, and water. It searches periodic neighbors using a reduced cell and validates the final structure independently with exact minimum-image distances. When placement jams, it removes and reinserts a subset of guests, with complete restarts at intervals. It never silently lowers the requested loading or separation threshold. CIF campaigns use ExtXYZ to preserve precise cell geometry. Seeds, insertion method, and budgets are recorded in inputs.json; existing structures are preserved on reuse. This produces a starting geometry, not an equilibrated distribution.}
+  \speak{0:30}{These are the settings of the supplied PET-MAD and PET-SOL checkpoints used in this work. The key parameters for the talk are the 8 angstrom cutoff, the adaptive neighbor setting of 40, and the three message-passing blocks.}
 \end{frame}
 
-\begin{frame}{500 ps of MD: prepare, equilibrate, measure}
-  \heading{Trajectory schedule}
-  Equilibrate for 100 ps, then measure enthalpy and volume for 400 ps.
-  \par\bigskip
-  \begin{columns}[onlytextwidth,T]
-    \begin{column}{.31\textwidth}
+\begin{frame}{Classical NPT simulation settings}
+  \begin{columns}[onlytextwidth,c]
+    \begin{column}{.46\textwidth}
+      \heading{Dynamics}
+      LAMMPS with metatomic supplies PET energies, forces, and stresses to flexible-cell NPT.
+      \par\medskip
       \revealtext{2}{%
-        \heading{Dynamics}
-        LAMMPS + metatomic\par
-        PET forces and stresses
-      }
-    \end{column}
-    \begin{column}{.31\textwidth}
-      \revealtext{3}{%
-        \heading{Conditions}
-        Flexible cell, 1 bar\par
-        0.5 fs time step
-      }
-    \end{column}
-    \begin{column}{.31\textwidth}
-      \revealtext{4}{%
         \heading{Sampling}
-        175--425 K, every 25 K\par
-        One trajectory per case
+        One run per temperature, loading, and model. Discard 100 ps, leaving 8{,}000 production frames.\par
       }
+      \medskip
+    \end{column}
+    \begin{column}{.49\textwidth}
+      \small
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        Parameter & Value \\
+        \midrule
+        Temperature grid $T$, $\Delta T$ & 175--425 K, 25 K \\
+        External pressure $P_{\mathrm{ext}}$ & 1 bar \\
+        Control times $\tau_T$, $\tau_P$ & 100 fs, 1{,}000 fs \\
+        Run length $t$, time step $\Delta t$ & 500 ps, 0.5 fs \\
+        Equilibration discard & 100 ps \\
+        Frame interval & 0.05 ps \\
+        \bottomrule
+      \end{tabular}
     \end{column}
   \end{columns}
-  \credit{Current fresh-run preparation: fixed-cell FIRE before initializing velocities.}
-  \speak{1:15}{Each trajectory contains one million steps. Discarding the first 100 ps leaves 400 ps of production, with frames every 0.05 ps, or 8000 production frames. Those frames are correlated. The report uses one independent trajectory per temperature, model, and loading; the workflow supports replicas, but the reported campaign does not provide replica convergence. The thermostat and barostat time scales are 100 and 1000 fs. The current code first relaxes fresh structures and stops if this initial force convergence fails; restart continuations skip that stage. A fixed 100 ps discard is a protocol choice, not evidence of equilibration.}
+  \figurecaption{\href{https://doi.org/10.1063/5.0304911}{Bigi et al. (2026), metatomic}. \href{https://doi.org/10.1103/PhysRevB.69.134103}{Shinoda et al. (2004), flexible-cell NPT}.}
+  \speak{0:55}{LAMMPS uses Nos\'e--Hoover chains and the MTK/Shinoda equations. Both chains have length three. Each trajectory is one million integration steps on a single 32 GB V100 GPU. Frames in the 400 ps production window are correlated. The extra endpoint runs provide neighboring enthalpy values for the centered derivative.}
 \end{frame}
 
-\begin{frame}{Neighboring temperatures determine the slope}
-  \begin{equation}
-    C_{P,\mathrm{cl}}(200\,\mathrm{K})
-    \approx \frac{\langle H\rangle_{225}-\langle H\rangle_{175}}{50\,\mathrm{K}}
-  \end{equation}
+\begin{frame}{From the NPT trajectories to hybrid heat capacity}
   \begin{columns}[onlytextwidth,T]
     \begin{column}{.46\textwidth}
+      \heading{Classical contribution}
+      Take centered differences of the mean NPT enthalpy across temperatures.
+      \par\medskip
       \revealtext{2}{%
-        \heading{Extra temperatures protect the edges}
-        175 and 425 K give centered slopes over 200--400 K.
+        \heading{Quantum correction}
+        Relax the final 400 K configuration at fixed cell. Reuse its frequencies over 200--400 K and update their thermal occupations.\par
+      }
+      \medskip
+      \revealtext{3}{%
+        \heading{Empty framework}
+        Relax the empty host directly for a separate harmonic $c_V$ reference.\par
       }
     \end{column}
-    \begin{column}{.48\textwidth}
-      \revealtext{3}{%
-        \heading{Each slope inherits sampling error}
-        Drift in a neighboring run changes the result.
-      }
+    \begin{column}{.50\textwidth}
+      \revealtext{2}{{\small
+        \begin{tabular}{@{}ll@{}}
+          \toprule
+          Hessian calculation & Setting \\
+          \midrule
+          Relaxation & Fixed-cell ASE FIRE \\
+          Force target & 0.002 eV/\AA{}$^{*}$ \\
+          Optimizer steps & 10{,}000--20{,}000 \\
+          Derivatives & PET-JAX with ASDEX \\
+          Precision & Float64 \\
+          Truncation & Three graph hops \\
+          AD chunk size & 1 \\
+          \bottomrule
+        \end{tabular}\par
+        \figurecaption{$^{*}$0.01 eV/\AA{} for MOF-5 with 100 CH$_4$ in both models.}
+      }}
     \end{column}
   \end{columns}
-  \speak{1:15}{The implementation builds mean enthalpy from potential energy, kinetic energy, and external pressure times volume. It uses numpy.gradient and only then selects the report temperatures, preserving centered differences at 200 and 400 K. Means are converted to specific heat capacities using total host-plus-guest mass. Autocorrelation-based standard errors are propagated by Gaussian resampling of the enthalpy means. Explain why an apparently equilibrated 200 K trajectory alone cannot establish convergence of the 200 K derivative. A finer grid reduces discretization bias only if enough precision is retained in the enthalpy differences.}
+  \figurecaption{\href{https://doi.org/10.1021/acs.jctc.8b01297}{Kapil et al. (2019), hybrid method}. \href{https://arxiv.org/abs/2609.20510v1}{Langer et al. (2026), sparse Hessians}.}
+  \speak{1:00}{At each temperature we average the enthalpy after equilibration, then compute the centered derivative. We add the quantum-minus-classical harmonic contribution for exactly the same retained loaded-system modes. The central and member spectra come from the same relaxed geometry and are reused across the reporting range. Loaded specific heat capacities use the combined host and guest mass. The empty host uses its own mass and is relaxed directly.}
 \end{frame}
 
-\begin{frame}{One relaxed structure supplies the correction}
-  \heading{From structure to spectrum}
-  Relax the final 400 K snapshot at fixed cell, then use its PET-JAX Hessian to obtain vibrational frequencies.
-  \par\bigskip
-  \begin{columns}[onlytextwidth,T]
-    \begin{column}{.46\textwidth}
-      \revealtext{2}{%
-        \heading{Reported Hessian settings}
-        Float64, three graph hops\par
-        Automatic-differentiation chunk size: 1
-      }
-    \end{column}
-    \begin{column}{.48\textwidth}
-      \revealtext{3}{%
-        \heading{The main approximation}
-        Reuse the spectrum at every temperature.\par
-        Only the occupation factors change.
-      }
-    \end{column}
-  \end{columns}
-  \credit{Empty hosts are relaxed directly and evaluated as separate harmonic references.}
-  \speak{1:30}{PET-JAX supplies energy derivatives; SADMOF and ASDEX use sparse differentiation to recover the Hessian with a chosen graph truncation. Mass weighting and diagonalization give the frequencies. The report uses a force target of 0.002 eV per angstrom except for both 100-methane MOF-5 cases, which use 0.01. Step limits range from 10000 to 20000. These are recorded calculation settings, not all defaults of the reusable TOML template. A force-stationary geometry is not automatically a positive-curvature minimum. Reusing one spectrum is economical but leaves sensitivity to cell, temperature, and local guest arrangement untested.}
+\begin{frame}{LLPR builds a committee from one potential}
+  \heading{Vary the last layer}
+  Last-layer prediction rigidity (LLPR) freezes the earlier layers.
+  For each configuration $\mathbf x$, all members use the same features $\mathbf f(\mathbf x)$.
+  \[
+    \mathbf w_i\sim\mathcal N\!\left(
+      \mathbf w_0,\alpha^2(\mathbf F^{\mathsf T}\mathbf F+\lambda\mathbf I)^{-1}
+    \right),
+    \qquad U^{(i)}(\mathbf x)=\mathbf w_i^{\mathsf T}\mathbf f(\mathbf x)
+  \]
+  The feature matrix $\mathbf F$ shapes the covariance of the weight draws.
+  The regularizer $\lambda$ stabilizes the inverse, and $\alpha$ sets the uncertainty scale.
+  \par\medskip
+  Draw $M=64$ sets of last-layer weights around $\mathbf w_0$.
+  Use each member to evaluate trajectory energies and compute a Hessian.
+  \figurecaption{\href{https://doi.org/10.1088/2632-2153/ad805f}{Bigi et al. (2024), last-layer prediction rigidity}.}
+  \speak{0:45}{The central potential generates the NPT trajectories. The committee shares its feature representation and varies the final linear weights. Different draws change the energies assigned to the same configurations and the curvatures at the relaxed geometry. These are the inputs to the two component uncertainty estimates.}
 \end{frame}
 
-\begin{frame}{Two uncertainty sources follow different paths}
-  \begin{columns}[onlytextwidth,T]
-    \begin{column}{.47\textwidth}
-      \heading{Finite MD sampling}
-      Correlated enthalpy samples give uncertainty in the mean and its temperature slope.
-    \end{column}
-    \begin{column}{.47\textwidth}
-      \revealtext{2}{%
-        \heading{Potential variation}
-        Enthalpies and Hessians from 64 LLPR members give the spread in predicted heat capacity.
-      }
-    \end{column}
-  \end{columns}
-  \par\bigskip
-  \credit{Drift, filtered modes, and approximate reweighting require separate checks.}
-  \speak{1:30}{LLPR means last-layer prediction rigidity: the earlier network layers stay fixed, while supplied last-layer weights vary. It is not an ensemble of 64 independently trained networks or 64 independent MD trajectories. Member enthalpies are estimated on the central trajectory using a first-order cumulant expansion, with direct reweighting as a diagnostic. Current hybrid.py aligns member identities and adds each member's classical and harmonic deviations before taking their spread, preserving their covariance. Sampling uncertainty is then combined in quadrature. The plotted tables preserve the archived bands; do not reinterpret them as newly computed uncertainties. The report's generic quadrature description does not capture every detail of the current paired-member implementation.}
+\begin{frame}{Classical anharmonic uncertainty from CEA}
+  \small
+  Evaluate each member's enthalpy $H^{(i)}$ and energy shift $\Delta U^{(i)}=U^{(i)}-U^{(0)}$ on the central trajectory. Use a first-order cumulant expansion (CEA) to estimate the member's ensemble mean from those frames.
+  \[
+    \langle H^{(i)}\rangle_i \approx
+    \langle H^{(i)}\rangle_0
+    -\beta\operatorname{Cov}_0\!\left(H^{(i)},\Delta U^{(i)}\right),
+    \qquad \beta=(k_{\mathrm B}T)^{-1}
+  \]
+  Subscript $0$ denotes averages on the central trajectory. The covariance corrects the mean for correlated shifts in energy and enthalpy.
+  \par\medskip
+  Use centered differences of the CEA means to obtain $C_{P,\mathrm{cl}}^{(i)}(T)$.
+  Take the sample standard deviation across members.
+  \[
+    \sigma_{C_{P,\mathrm{cl,anh}}}(T)
+    =\left\{\frac{1}{M-1}\sum_{i=1}^{M}
+    \left[C_{P,\mathrm{cl}}^{(i)}(T)
+    -\overline C_{P,\mathrm{cl}}(T)\right]^2\right\}^{1/2}.
+  \]
+  \speak{0:55}{The member enthalpy is its potential energy plus the kinetic and pressure-volume terms from the central trajectory. The covariance gives the first-order change in the mean under reweighting. This approximation relies on small fluctuations of beta times the energy shift and sufficient overlap. The overbar in the spread equation is the mean over committee members.}
 \end{frame}
 
-\begin{frame}{How well does the method transfer?}
-  We test the pretrained PET potentials across hosts and guests from 200 to 400 K.\par\medskip
-  \begin{columns}[onlytextwidth,T]
-    \begin{column}{.31\textwidth}\centering
-      \includegraphics[height=2.4cm,trim=200bp 200bp 200bp 200bp,clip]{figures/loaded/mof5-50ch4.png}\par
-      \heading{MOF-5 + CH$_4$}
-      50, 100, 150 guests\par\medskip
-      Kapil et al.\\PIMD benchmark
-    \end{column}
-    \begin{column}{.31\textwidth}\centering
-      \includegraphics[height=2.4cm,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/zif8-54co2.png}\par
-      \revealtext{2}{%
-        \heading{ZIF-8 + CO$_2$}
-        54 guests\par\medskip
-        Calorimetry at nearly the same loading
-      }
-    \end{column}
-    \begin{column}{.31\textwidth}\centering
-      \includegraphics[height=2.4cm,trim=400bp 400bp 400bp 400bp,clip]{figures/loaded/mof303-50h2o.png}\par
-      \revealtext{3}{%
-        \heading{MOF-303 + H$_2$O}
-        50 guests\par\medskip
-        Calorimetry at two neighboring loadings
-      }
-    \end{column}
-  \end{columns}
-  \figurecaption{Starting structures before relaxation. Counts are per cell. \chemiscopecredit}
-  \speak{1:00}{Kapil et al. used a force field parameterized for their system. PET can reuse pretrained weights across hosts and guests, so we can ask how far the approximation transfers. We report 200 to 400 K. The methane benchmark tests the combined potential and hybrid approximation against QuickFF path integral molecular dynamics. ZIF-8 gives a nearly matched-composition calorimetry comparison. MOF-303 tests a water-loading trend, not an exactly matched composition. Equal molecule counts across different hosts do not mean equal concentration.}
+\begin{frame}{Quantum harmonic uncertainty from LLPR spectra}
+  \heading{Compute one spectrum per member}
+  Relax the final 400 K structure with the central model at fixed cell.
+  Compute each member's Hessian at that geometry.
+  Convert its eigenvalues to vibrational frequencies.
+  \par\medskip
+  Use the retained frequencies to compute each member's quantum harmonic heat capacity $C_{V,\mathrm{har}}^{(i)}(T)$.
+  At each temperature, take the sample standard deviation across the $M$ members.
+  \[
+    \sigma_{C_{V,\mathrm{qn,har}}}(T)
+    =\left\{\frac{1}{M-1}\sum_{i=1}^{M}
+    \left[C_{V,\mathrm{har}}^{(i)}(T)
+    -\overline C_{V,\mathrm{har}}(T)\right]^2\right\}^{1/2}.
+  \]
+  \speak{0:45}{All members start from the same relaxed geometry. The frequencies change because each member predicts a different curvature. We reuse each spectrum across the reporting temperatures and update the quantum occupations. The overbar is the committee mean at that temperature.}
+\end{frame}
+
+\begin{frame}{Total uncertainty of the hybrid heat capacity}
+  \heading{Combine the two component spreads}
+  At each temperature, take the standard deviation across LLPR members for each heat capacity component.
+  Combine the classical anharmonic and quantum harmonic spreads in quadrature.
+  \[
+    \sigma_{C_P}(T)
+    =\sqrt{\sigma_{C_{P,\mathrm{cl,anh}}}^2(T)
+    +\sigma_{C_{V,\mathrm{qn,har}}}^2(T)}.
+  \]
+  This combination assumes zero covariance between the two components.
+  \speak{0:30}{The report combines the two component standard deviations in quadrature. The classical anharmonic spread comes from the CEA heat capacities, and the quantum harmonic spread comes from the LLPR vibrational spectra. Both are evaluated at the same temperature.}
 \end{frame}
 
 \section{Results}
